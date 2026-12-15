@@ -103,3 +103,8 @@
 .fw-frags{display:none!important}
 @media (max-width:640px){.fw-badge{gap:5px}.fw-badge-frag{width:15px;height:15px;border-radius:4px}.fw-badge-star{font-size:24px}.fw-badge-total{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.fw-badge-star.lit{animation:none}}
+
+/* v12 L1 示范静态图：极轻微呼吸缩放，不变形 */
+.fw-princess-static{animation:fwBreathe 4s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes fwBreathe{from{transform:scale(1)}to{transform:scale(1.015)}}
+@media (prefers-reduced-motion:reduce){.fw-princess-static{animation:none}}

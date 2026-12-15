@@ -110,12 +110,8 @@ function tick(){
   if(lv&&!seenLevels[lv]){seenLevels[lv]=1;lastLevel=lv;xingbao();}
   var pane=shell.querySelector('.pane.camera');if(pane)enhanceRec(pane);
   if(lv==='L1'){var std=shell.querySelector('.pane.standard img');
-   if(std&&A.princessVideo&&!shell.querySelector('.fw-princess-video')){
-    var pv=document.createElement('video');pv.className='fw-princess-video';pv.src=A.princessVideo;
-    pv.autoplay=true;pv.muted=true;pv.loop=true;pv.playsInline=true;pv.setAttribute('playsinline','');
-    pv.setAttribute('aria-label','小舞灵公主坐示范（慢速转动）');
-    std.replaceWith(pv);var pp=pv.play();if(pp)pp.catch(function(){});}
-   else if(std&&A.princess&&std.src.indexOf('data:image/gif')!==0){std.src=A.princess;}}
+   if(std&&A.princess&&std.src!==A.princess){std.src=A.princess;std.alt='小舞灵公主坐示范';
+    std.classList.add('fw-princess-static');}}
  }
  if(prevShell&&!shell){var lv2=levelName(prevShell);
   /* 碎片只在真正完成时发：出现过关提示，或录制/上传后点「继续观看」；提前关掉不发 */
