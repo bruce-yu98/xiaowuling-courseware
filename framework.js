@@ -7,7 +7,7 @@ function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=c
 function beep(f,t,d){try{var C=window.__fwAC||(window.__fwAC=new (window.AudioContext||window.webkitAudioContext)());var o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.18,C.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+t+d);o.connect(g).connect(C.destination);o.start(C.currentTime+t);o.stop(C.currentTime+t+d+.05);}catch(e){}}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.95;u.pitch=1.25;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 /* 1) 云雾消散过渡 */
-function cloud(){var c=el('div','fw-cloud','<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>');document.body.appendChild(c);requestAnimationFrame(function(){c.classList.add('go');});setTimeout(function(){c.remove();},2200);}
+function cloud(){var c=el('div','fw-cloud','<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>');document.body.appendChild(c);requestAnimationFrame(function(){c.classList.add('go');});setTimeout(function(){c.remove();},3400);}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&/开始冒险/.test(b.textContent))cloud();},true);
 /* 2) 先导片结构节点（素材后到，占位入口） */
 function introModal(title,desc){var m=el('div','fw-modal','<div class="card"><h3>'+title+'</h3><p>'+desc+'</p><button>知道啦</button></div>');m.querySelector('button').onclick=function(){m.remove();};m.onclick=function(e){if(e.target===m)m.remove();};document.body.appendChild(m);}
@@ -78,7 +78,7 @@ function enhanceRec(pane){
  bStop.onclick=function(){if(rec&&rec.state!=='inactive')rec.stop();else stopStream();
   beep(660,0,.3);bStop.style.display='none';bGo.style.display=bAgain.style.display='';};
  bAgain.onclick=function(){bGo.style.display=bAgain.style.display='none';bRec.style.display='';if(preview)preview.remove();};
- bGo.onclick=function(){stopStream();
+ bGo.onclick=function(){pane.dataset.fwDone='1';stopStream();
   var shell=pane.closest('.shell');var close=shell&&shell.querySelector('.icon-btn');
   cloud();if(close)close.click();};
  [bRec,bFlip,bUp,bAgain,bStop,bGo].forEach(function(b){bar.appendChild(b);});
@@ -96,10 +96,17 @@ function tick(){
   if(lv&&!seenLevels[lv]){seenLevels[lv]=1;lastLevel=lv;xingbao();}
   var pane=shell.querySelector('.pane.camera');if(pane)enhanceRec(pane);
   if(lv==='L1'){var std=shell.querySelector('.pane.standard img');
-   if(std&&A.princess&&std.src.indexOf('data:image/gif')!==0){std.src=A.princess;std.alt='小舞灵公主坐示范（转动）';}}
+   if(std&&A.princessVideo&&!shell.querySelector('.fw-princess-video')){
+    var pv=document.createElement('video');pv.className='fw-princess-video';pv.src=A.princessVideo;
+    pv.autoplay=true;pv.muted=true;pv.loop=true;pv.playsInline=true;pv.setAttribute('playsinline','');
+    pv.setAttribute('aria-label','小舞灵公主坐示范（慢速转动）');
+    std.replaceWith(pv);var pp=pv.play();if(pp)pp.catch(function(){});}
+   else if(std&&A.princess&&std.src.indexOf('data:image/gif')!==0){std.src=A.princess;}}
  }
  if(prevShell&&!shell){var lv2=levelName(prevShell);
-  if(lv2&&seenLevels[lv2]===1){seenLevels[lv2]=2;gainFrag();}}
+  /* 碎片只在真正完成时发：出现过关提示，或录制/上传后点「继续观看」；提前关掉不发 */
+  var done=prevShell.querySelector('.pass-msg')||prevShell.querySelector('[data-fw-done="1"]');
+  if(lv2&&seenLevels[lv2]===1&&done){seenLevels[lv2]=2;gainFrag();}}
  prevShell=shell;
  if(settle){ /* 结算文案：自动发放，不再老师审核 */
   settle.querySelectorAll('*').forEach(function(n){
@@ -151,7 +158,7 @@ function bgmStep(){if(!on)return;var n=MEL[step%MEL.length];
 function bgmStart(){if(started||!ctx())return;started=true;AC.resume&&AC.resume();
  bgmGain.gain.cancelScheduledValues(AC.currentTime);
  bgmGain.gain.setValueAtTime(bgmGain.gain.value,AC.currentTime);
- bgmGain.gain.linearRampToValueAtTime(on?1:0,AC.currentTime+2.2);
+ bgmGain.gain.linearRampToValueAtTime(on?1:0,AC.currentTime+3.0);
  bgmStep();bgmTimer=setInterval(bgmStep,450);}
 function bgmSet(v){on=v;if(!AC)return;
  bgmGain.gain.cancelScheduledValues(AC.currentTime);

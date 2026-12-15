@@ -67,3 +67,27 @@
  .overlay .shell .puzzle-board{width:min(100%,calc((92dvh - 130px)*.72))}
  .overlay .shell .tray-piece{max-height:34dvh}
 }
+
+/* ===== v9: 录制区纵向布局修复（pane 原为横向 flex，按钮条会被挤到侧边） ===== */
+.overlay .shell .pane.camera{flex-direction:column;justify-content:flex-start;overflow-y:auto;padding:14px;gap:10px}
+.overlay .shell .pane.camera>*{flex:0 0 auto;max-width:100%}
+.overlay .shell .pane.camera .fw-rec{width:100%;margin-top:2px}
+.overlay .shell .pane.camera video,.overlay .shell .pane.camera img{height:auto;max-height:46dvh}
+@media (max-width:640px){.overlay .shell .pane.camera video,.overlay .shell .pane.camera img{max-height:30dvh}}
+
+/* ===== v9 优化: 第一幕放慢 / 去底部光带 / 标题字幕防裁 ===== */
+.vs-scene:after{display:none!important}
+.fw-cloud.go i{animation-duration:2.9s}
+.fw-cloud.go .c2{animation-delay:.25s}.fw-cloud.go .c3{animation-delay:.4s}.fw-cloud.go .c4{animation-delay:.15s}
+.video-stage{animation:fwStageIn 2.8s ease both}
+@keyframes fwStageIn{from{opacity:0}to{opacity:1}}
+.vs-video{animation:fwVideoIn 2.8s ease both}
+@keyframes fwVideoIn{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+.vs-top{padding-left:max(22px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.vs-title{min-width:0;white-space:nowrap}
+.vs-badge{margin-right:62px}
+.vs-subtitle{bottom:30px;line-height:1.55;padding:8px 20px;border-radius:16px}
+.fw-frags{top:calc(66px + max(0px,env(safe-area-inset-top)))}
+.overlay .shell .pane.standard video{width:100%;height:100%;object-fit:contain;background:transparent}
+@media (max-width:640px){.vs-subtitle{bottom:22px}.vs-badge{margin-right:58px}.fw-frags{top:calc(60px + max(0px,env(safe-area-inset-top)))}}
+@media (prefers-reduced-motion:reduce){.video-stage,.vs-video{animation-duration:.01s}}
