@@ -27,3 +27,42 @@ body{background:#cfe8f6}
   .player-card{background:linear-gradient(150deg,#fffbf3,#fdeef4 55%,#e0f2f8)}
   .brand,.crystals{background:rgba(255,255,255,.94)}
 }
+
+/* iPhone 适配 v4：竖屏一屏 / 横屏分栏 / safe-area / dvh */
+html,body{overflow-x:hidden;max-width:100%}
+img,video,canvas{max-width:100%}
+.app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+button,.btn,.ep-card{min-height:44px;-webkit-tap-highlight-color:transparent}
+.tray-piece,.placed-piece,.trace-canvas,.hold-star{touch-action:none}
+@media(max-width:860px) and (orientation:portrait){
+  .app{min-height:100dvh}
+  .hero-stage{padding-bottom:38px}
+  .mock-hero{height:min(23dvh,220px)}
+  .flow-strip{gap:4px;margin-top:10px}
+  .flow-chip{font-size:11.5px;padding:5px 8px}
+  .shell{max-height:calc(100dvh - 24px);padding:14px}
+  .overlay{padding:max(12px,env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom))}
+  .puzzle-board{width:min(100%,210px)}
+  .tray-piece{width:31%}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .app{height:100dvh;min-height:0;padding-top:env(safe-area-inset-top);padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .topbar{padding:4px 2px}
+  .brand img{width:30px;height:30px}.brand h1{font-size:16px}
+  .hero{grid-template-columns:1.1fr .9fr;gap:14px}
+  .hero-stage{order:0;height:100%;padding-bottom:36px}
+  .mock-hero{height:min(62dvh,300px)}
+  .hero-title{font-size:26px}
+  .hero-copy{gap:7px}
+  .hero-copy .chant{font-size:14px;line-height:1.45}
+  .ep-card{padding:6px 4px}.ep-card img{width:28px;height:28px}.ep-card strong{font-size:13px}
+  .btn.primary.big{font-size:18px;padding:10px 34px;min-height:48px}
+  .flow-strip{display:none}
+  .split{grid-template-columns:40% 60%}
+  .pane{min-height:0}.pane img,.pane video{max-height:52dvh}
+  .puzzle-wrap{grid-template-columns:minmax(180px,300px) 1fr}
+  .puzzle-board{width:min(100%,240px)}
+  .shell{max-height:calc(100dvh - 16px)}
+  .vs-controls{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  .vs-subtitle{bottom:8px;font-size:15px;padding:6px 16px}
+}
