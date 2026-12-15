@@ -91,3 +91,15 @@
 .overlay .shell .pane.standard video{width:100%;height:100%;object-fit:contain;background:transparent}
 @media (max-width:640px){.vs-subtitle{bottom:22px}.vs-badge{margin-right:58px}.fw-frags{top:calc(60px + max(0px,env(safe-area-inset-top)))}}
 @media (prefers-reduced-motion:reduce){.video-stage,.vs-video{animation-duration:.01s}}
+
+/* ===== v11: 右上角徽章 3碎片+大星（覆盖原4灰星0/4） ===== */
+.crystals>img,.crystals>span:not(.fw-badge){display:none!important}
+.fw-badge{display:inline-flex;align-items:center;gap:7px}
+.fw-badge-frag{width:19px;height:19px;flex:0 0 auto}
+.fw-badge-star{font-size:31px;line-height:1;color:#cfc8dc;text-shadow:0 1px 0 rgba(255,255,255,.8);transition:.45s;margin-left:2px}
+.fw-badge-star.lit{color:#ffc93c;text-shadow:0 0 10px rgba(255,205,90,.95),0 0 24px rgba(255,183,217,.8);animation:fwStarPulse 1.15s ease-in-out infinite}
+@keyframes fwStarPulse{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(8deg)}}
+.fw-badge-total{font-weight:800;color:#7a5a12;font-size:15px;white-space:nowrap}
+.fw-frags{display:none!important}
+@media (max-width:640px){.fw-badge{gap:5px}.fw-badge-frag{width:15px;height:15px;border-radius:4px}.fw-badge-star{font-size:24px}.fw-badge-total{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.fw-badge-star.lit{animation:none}}

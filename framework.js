@@ -21,7 +21,21 @@ var fragBar=el('div','fw-frags','<span>星石碎片</span><i class="fw-frag"></i
 document.body.appendChild(fragBar);
 function gainFrag(){if(frags>=3)return;frags++;fragBar.classList.add('on');
  fragBar.querySelectorAll('.fw-frag').forEach(function(f,i){f.classList.toggle('got',i<frags);});
- fragBar.querySelector('.fw-frag-n').textContent=frags+'/3';beep(1318,0,.35);beep(1760,.12,.45);}
+ fragBar.querySelector('.fw-frag-n').textContent=frags+'/3';renderBadge();beep(1318,0,.35);beep(1760,.12,.45);}
+/* 3b) 右上角徽章：3 碎片逐关点亮 + 集齐后大星亮（覆盖原 4 灰星 0/4） */
+function renderBadge(){var box=document.querySelector('.crystals');if(!box)return;
+ var total='';box.querySelectorAll(':scope > span').forEach(function(s){
+  var m=s.textContent.match(/⭐\s*(\d+)/);if(m)total=m[1];});
+ var b=box.querySelector('.fw-badge');
+ if(!b){b=el('span','fw-badge',
+  '<i class="fw-frag fw-badge-frag" title="第1关碎片"></i><i class="fw-frag fw-badge-frag" title="第2关碎片"></i><i class="fw-frag fw-badge-frag" title="第3关碎片"></i><span class="fw-badge-star" title="星愿大星石">★</span><span class="fw-badge-total"></span>');
+  box.appendChild(b);}
+ b.querySelectorAll('.fw-badge-frag').forEach(function(f,i){f.classList.toggle('got',i<frags);});
+ b.querySelector('.fw-badge-star').classList.toggle('lit',frags>=3);
+ var t=b.querySelector('.fw-badge-total'),txt=total?('⭐'+total):'';
+ if(t.textContent!==txt)t.textContent=txt;
+ var label='星石碎片 '+frags+'/3'+(frags>=3?'，大星石已点亮':'');
+ if(box.getAttribute('aria-label')!==label)box.setAttribute('aria-label',label);}
 function starShow(){if(starShown)return;starShown=true;
  var s=el('div','fw-starshow');var W=innerWidth,H=innerHeight;
  for(var i=0;i<70;i++){var p=el('span','sp','✦');var left=i%2===0;
@@ -89,7 +103,7 @@ function levelName(shell){var t=shell.textContent;
  if(/插腰/.test(t))return'L3';return null;}
 var prevShell=null;
 function tick(){
- addIntro();
+ addIntro();renderBadge();
  var shell=document.querySelector('.overlay .shell:not(.settle)');
  var settle=document.querySelector('.shell.settle');
  if(shell&&shell!==prevShell){var lv=levelName(shell);
