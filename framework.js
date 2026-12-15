@@ -112,3 +112,80 @@ new MutationObserver(function(){tick();}).observe(document.body,{childList:true,
 tick();
 window.__FW={gainFrag:gainFrag,starShow:starShow,cloud:cloud,xingbao:xingbao};
 })();
+
+/* ===== v8 音效系统: WebAudio 程序化 BGM + 音效 ===== */
+(function(){
+'use strict';
+var AC=null,master=null,bgmGain=null,bgmTimer=null,on=true,started=false;
+function ctx(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();
+ master=AC.createGain();master.gain.value=.9;
+ var comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+ bgmGain=AC.createGain();bgmGain.gain.value=0;bgmGain.connect(master);}catch(e){}return AC;}
+function tone(f,t,d,type,vol,dest){if(!ctx()||!on)return;var o=AC.createOscillator(),g=AC.createGain();
+ o.type=type||'sine';o.frequency.value=f;var s=AC.currentTime+(t||0);
+ g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol||.15,s+.012);
+ g.gain.exponentialRampToValueAtTime(.0008,s+(d||.4));
+ o.connect(g);g.connect(dest||master);o.start(s);o.stop(s+(d||.4)+.05);}
+function bell(f,t,v){tone(f,t,1.1,'sine',v||.12);tone(f*2.76,t,.5,'sine',(v||.12)*.35);tone(f*5.4,t,.22,'sine',(v||.12)*.12);}
+var S={
+ click:function(){bell(1568,0,.07);},
+ snap:function(){tone(740,0,.12,'triangle',.14);bell(1480,.03,.10);},
+ ding:function(){bell(1318,0,.14);bell(1975,.10,.10);},
+ frag:function(){[1046,1318,1568,2093].forEach(function(f,i){bell(f,i*.09,.12);});},
+ xingbao:function(){[1568,2093,2637].forEach(function(f,i){bell(f,i*.07,.09);});},
+ count:function(last){tone(last?1320:880,0,last?.45:.18,'sine',.16);if(last)bell(1760,.02,.08);},
+ star:function(){[523,659,784,1046,1318,1568,2093,2637].forEach(function(f,i){bell(f,.75+i*.11,.13);});
+  tone(261,.75,2.6,'triangle',.10);tone(392,.75,2.6,'triangle',.08);},
+ cloud:function(){[784,1046,1318].forEach(function(f,i){tone(f,i*.16,1.2,'sine',.05);});}
+};
+/* BGM: F大调五声 竖琴/八音盒 + 柔垫, 7.2s 一小节 */
+var SCALE=[698.46,783.99,880,1046.5,1174.66,1396.91,1567.98,1760];
+var MEL=[4,-1,3,5,-1,4,2,-1, 3,-1,4,-1,6,5,4,-1, 2,-1,3,4,-1,3,1,-1, 0,-1,2,-1,4,-1,-1,-1];
+var step=0;
+function bgmStep(){if(!on)return;var n=MEL[step%MEL.length];
+ if(n>=0)bell(SCALE[n],0,.045);
+ if(step%16===0){var root=step%32===0?174.61:146.83;
+  [root,root*1.5,root*2].forEach(function(f){tone(f,0,7.6,'sine',.020,bgmGain);});}
+ if(step%8===4)tone(349.23,0,3.4,'triangle',.016,bgmGain);
+ step++;}
+function bgmStart(){if(started||!ctx())return;started=true;AC.resume&&AC.resume();
+ bgmGain.gain.cancelScheduledValues(AC.currentTime);
+ bgmGain.gain.setValueAtTime(bgmGain.gain.value,AC.currentTime);
+ bgmGain.gain.linearRampToValueAtTime(on?1:0,AC.currentTime+2.2);
+ bgmStep();bgmTimer=setInterval(bgmStep,450);}
+function bgmSet(v){on=v;if(!AC)return;
+ bgmGain.gain.cancelScheduledValues(AC.currentTime);
+ bgmGain.gain.setValueAtTime(bgmGain.gain.value,AC.currentTime);
+ bgmGain.gain.linearRampToValueAtTime(v?1:0,AC.currentTime+.6);
+ if(v)AC.resume&&AC.resume();}
+/* 开关按钮 */
+var btn=document.createElement('button');btn.className='fw-snd';btn.textContent='♪';
+btn.setAttribute('aria-label','音乐音效开关');btn.title='音乐/音效';
+btn.onclick=function(e){e.stopPropagation();bgmSet(!on);
+ btn.classList.toggle('off',!on);btn.textContent=on?'♪':'✕';
+ if(on)S.click();};
+document.body.appendChild(btn);
+/* 事件挂钩 */
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('button');if(!b||b===btn)return;
+ if(/开始冒险/.test(b.textContent)){bgmStart();S.cloud();}
+ else S.click();},true);
+var placed=0,fragN=0,passSeen=false;
+new MutationObserver(function(){
+ var p=document.querySelectorAll('.placed-piece').length;
+ if(p>placed)S.snap();placed=p;
+ var pm=document.querySelector('.pass-msg');
+ if(pm&&!passSeen){passSeen=true;S.ding();}if(!pm)passSeen=false;
+ var fn=document.querySelectorAll('.fw-frag.got').length;
+ if(fn>fragN)S.frag();fragN=fn;
+ if(document.querySelector('.fw-xingbao')&&!window.__fwXB){window.__fwXB=1;S.xingbao();}
+ if(!document.querySelector('.fw-xingbao'))window.__fwXB=0;
+ if(document.querySelector('.fw-starshow')&&!window.__fwSS){window.__fwSS=1;S.star();}
+ if(!document.querySelector('.fw-starshow'))window.__fwSS=0;
+ var cnt=document.querySelector('.fw-count');
+ if(cnt&&cnt.textContent!==window.__fwCnt){window.__fwCnt=cnt.textContent;
+  S.count(!/^[0-9]$/.test(cnt.textContent));}
+ if(!cnt)window.__fwCnt=null;
+}).observe(document.body,{childList:true,subtree:true,characterData:true});
+window.__FW_SND={start:bgmStart,set:bgmSet,sfx:S,isOn:function(){return on;}};
+})();

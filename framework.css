@@ -36,3 +36,34 @@
 .fw-modal button{min-height:44px;border:0;border-radius:999px;padding:10px 26px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8fb5,#ffb35c);cursor:pointer}
 @media (max-width:640px){.fw-xingbao img{width:82px}.fw-xingbao .bubble{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.fw-cloud.go i,.overlay .shell,.fw-xingbao{animation-duration:.01s}}
+
+/* ===== v8: 关卡近全屏放大 + 精致化 ===== */
+.overlay{background:radial-gradient(ellipse at 50% 42%,rgba(74,52,130,.38),rgba(24,16,54,.72) 78%);backdrop-filter:blur(9px) saturate(1.15);-webkit-backdrop-filter:blur(9px) saturate(1.15);padding:2.2dvh 2.5vw}
+.overlay .shell{width:min(88vw,1500px);height:min(82dvh,940px);max-height:82dvh;display:flex;flex-direction:column;padding:clamp(16px,2.4vmin,30px) clamp(18px,3vmin,38px);border-radius:30px;border:1.5px solid rgba(255,217,138,.85);background:linear-gradient(165deg,rgba(52,38,92,.94),rgba(38,28,72,.96) 55%,rgba(46,32,84,.94));box-shadow:0 0 0 6px rgba(255,217,138,.10),0 0 64px 6px rgba(255,196,110,.28),0 34px 90px rgba(10,6,34,.65),inset 0 1px 0 rgba(255,255,255,.22)}
+.overlay .shell-head strong{font-size:clamp(21px,2.6vmin,30px);letter-spacing:.04em}
+.overlay .shell .split{flex:1;min-height:0;gap:clamp(12px,2vmin,24px)}
+.overlay .shell .pane{min-height:0;height:100%;border-radius:22px;border:1px solid rgba(255,217,138,.35);box-shadow:inset 0 0 44px rgba(255,205,140,.10)}
+.overlay .shell .pane img,.overlay .shell .pane video{max-height:100%;height:100%;width:100%;object-fit:contain}
+.overlay .shell .puzzle-wrap{flex:1;min-height:0;grid-template-columns:minmax(300px,44%) 1fr;align-items:center;padding:clamp(14px,2.4vmin,28px);border-radius:26px}
+.overlay .shell .puzzle-board{width:min(100%,calc((82dvh - 190px)*.72));margin:0 auto}
+.overlay .shell .tray{gap:clamp(10px,1.8vmin,20px);justify-content:center}
+.overlay .shell .tray-piece{width:30%;max-height:30dvh}
+.fw-rec video{max-height:44dvh}
+.fw-snd{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:970;width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(255,217,138,.9);background:rgba(255,255,255,.86);backdrop-filter:blur(8px);font-size:21px;cursor:pointer;box-shadow:0 8px 24px rgba(60,40,110,.28);display:grid;place-items:center;color:#7a5a12}
+.fw-snd.off{opacity:.55;filter:grayscale(.7)}
+@media (max-width:640px){
+ .overlay{padding:1.4dvh 2vw}
+ .overlay .shell{width:96vw;height:88dvh;max-height:88dvh;border-radius:24px;padding:14px}
+ .overlay .shell .split{grid-template-columns:1fr;grid-template-rows:1fr 1.15fr}
+ .overlay .shell .puzzle-wrap{grid-template-columns:1fr;align-content:center;gap:10px;padding:12px}
+ .overlay .shell .puzzle-board{width:min(72vw,300px)}
+ .overlay .shell .tray{max-width:100%}
+ .overlay .shell .tray-piece{width:29%;max-height:17dvh}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .overlay .shell{width:94vw;height:92dvh;max-height:92dvh;padding:12px 18px}
+ .overlay .shell .split{grid-template-columns:40% 60%}
+ .overlay .shell .puzzle-wrap{grid-template-columns:minmax(200px,38%) 1fr}
+ .overlay .shell .puzzle-board{width:min(100%,calc((92dvh - 130px)*.72))}
+ .overlay .shell .tray-piece{max-height:34dvh}
+}
