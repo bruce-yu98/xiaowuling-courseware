@@ -1,0 +1,38 @@
+/* 星愿岛框架层 v7：云雾过渡 / 星宝 / 碎片 / 大星石 / 录制区 */
+.fw-cloud{position:fixed;inset:0;z-index:900;pointer-events:none;overflow:hidden}
+.fw-cloud i{position:absolute;width:120vmax;height:60vmax;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,255,255,.98),rgba(255,244,250,.75) 45%,transparent 70%);filter:blur(18px);opacity:0}
+.fw-cloud .c1{left:-45vmax;top:-18vmax}.fw-cloud .c2{right:-45vmax;top:-10vmax}
+.fw-cloud .c3{left:-40vmax;bottom:-25vmax}.fw-cloud .c4{right:-40vmax;bottom:-20vmax}
+.fw-cloud.go i{animation:fwCloud 1.9s ease-in-out forwards}
+.fw-cloud.go .c2{animation-delay:.12s}.fw-cloud.go .c3{animation-delay:.2s}.fw-cloud.go .c4{animation-delay:.08s}
+@keyframes fwCloud{0%{opacity:0;transform:scale(.7)}35%{opacity:1}100%{opacity:0;transform:scale(1.5) translateY(-6vh)}}
+.fw-xingbao{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:950;display:flex;align-items:flex-end;gap:8px;pointer-events:none;animation:fwJump .7s cubic-bezier(.2,1.6,.4,1)}
+.fw-xingbao img{width:110px;height:auto;filter:drop-shadow(0 10px 18px rgba(90,60,140,.35))}
+.fw-xingbao .bubble{background:#fff;border:2px solid #ffd98a;color:#5b4370;font-weight:700;border-radius:18px 18px 4px 18px;padding:10px 14px;font-size:16px;box-shadow:0 8px 24px rgba(90,60,140,.25);max-width:46vw}
+@keyframes fwJump{0%{transform:translateY(120%) scale(.7);opacity:0}60%{transform:translateY(-14px) scale(1.05);opacity:1}100%{transform:none;opacity:1}}
+.fw-xingbao.out{transition:.45s;transform:translateY(130%);opacity:0}
+.overlay .shell{animation:fwPushIn .55s cubic-bezier(.2,1.2,.3,1)}
+@keyframes fwPushIn{from{transform:translateY(46px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.fw-frags{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:940;display:none;gap:10px;align-items:center;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1.5px solid #ffd98a;border-radius:999px;padding:7px 16px;font-weight:800;color:#7a5a12;box-shadow:0 6px 20px rgba(90,60,140,.2)}
+.fw-frags.on{display:flex}
+.fw-frag{width:20px;height:20px;border-radius:5px;background:#e8e2f2;border:1.5px dashed #c9bce0;transition:.4s}
+.fw-frag.got{background:linear-gradient(135deg,#ffe9a8,#ffb7d9 55%,#a8e6ff);border:1.5px solid #ffd166;box-shadow:0 0 14px 3px rgba(255,205,90,.85);transform:rotate(12deg) scale(1.15)}
+.fw-starshow{position:fixed;inset:0;z-index:960;display:grid;place-items:center;background:radial-gradient(circle at 50% 55%,rgba(60,40,110,.25),rgba(30,20,70,.55));overflow:hidden}
+.fw-starshow .big{width:min(58vmin,420px);animation:fwPop 1s cubic-bezier(.2,1.8,.3,1) .9s both;filter:drop-shadow(0 0 42px rgba(255,215,120,.95))}
+.fw-starshow .cap{position:absolute;bottom:12dvh;color:#fff;font-size:clamp(20px,4.5vw,32px);font-weight:900;text-shadow:0 2px 14px rgba(80,40,140,.8);animation:fwPop .8s ease 1.4s both;text-align:center;padding:0 16px}
+.fw-starshow .sp{position:absolute;font-size:22px;color:#ffe9a8;text-shadow:0 0 12px #ffd166;animation:fwFly 1.15s ease-in forwards}
+@keyframes fwFly{to{transform:translate(var(--tx),var(--ty)) scale(.25) rotate(160deg);opacity:.15}}
+@keyframes fwPop{from{transform:scale(0) rotate(-24deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.fw-rec{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fw-rec button{min-height:44px;border:1.5px solid #ffd98a;background:rgba(255,255,255,.92);color:#6b4d8f;border-radius:999px;padding:8px 16px;font-weight:800;font-size:15px;cursor:pointer}
+.fw-rec button.rec{background:linear-gradient(135deg,#ff8fb5,#ffb35c);color:#fff;border-color:transparent}
+.fw-rec video{width:100%;max-height:38dvh;border-radius:14px;background:#221638}
+.fw-count{position:absolute;inset:0;display:grid;place-items:center;font-size:88px;font-weight:900;color:#fff;text-shadow:0 4px 30px rgba(90,40,160,.9);z-index:5;pointer-events:none}
+.fw-intro{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.fw-intro button{min-height:44px;border:1.5px solid rgba(255,217,138,.9);background:rgba(255,255,255,.75);color:#6b4d8f;border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer}
+.fw-modal{position:fixed;inset:0;z-index:955;display:grid;place-items:center;background:rgba(40,26,80,.55);padding:18px}
+.fw-modal .card{background:linear-gradient(160deg,#fff8ee,#ffeef6 60%,#eaf6ff);border-radius:24px;padding:26px;max-width:520px;text-align:center;color:#5b4370;box-shadow:0 20px 60px rgba(40,20,90,.4)}
+.fw-modal h3{margin:0 0 10px;font-size:24px}.fw-modal p{line-height:1.7}
+.fw-modal button{min-height:44px;border:0;border-radius:999px;padding:10px 26px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8fb5,#ffb35c);cursor:pointer}
+@media (max-width:640px){.fw-xingbao img{width:82px}.fw-xingbao .bubble{font-size:14px}}
+@media (prefers-reduced-motion:reduce){.fw-cloud.go i,.overlay .shell,.fw-xingbao{animation-duration:.01s}}
