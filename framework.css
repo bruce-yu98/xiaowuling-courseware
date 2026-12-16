@@ -129,3 +129,20 @@
 /* ===== v14: L1 环绕GIF（原图直用）+ 标准线贴合图片区域 ===== */
 .fw-princess-gif{animation:none}
 .overlay .shell .pane.standard svg.reflines{position:absolute;pointer-events:none}
+
+/* ===== v17: L2 右侧碎片规矩六块 3列×2行统一网格（顺序每局随机打乱，拖放逻辑不变） ===== */
+.overlay .shell .tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+ gap:clamp(10px,1.6vmin,18px);width:100%;height:min(calc(82dvh - 200px),640px);align-self:center;align-content:stretch;justify-content:stretch}
+.overlay .shell .tray-piece{width:100%!important;height:100%!important;max-height:none;min-height:0;
+ aspect-ratio:auto!important;object-fit:contain;object-position:center;box-sizing:border-box;padding:6px;
+ border-radius:16px;border:2.5px solid #f0d9a0;background:linear-gradient(170deg,#fff,#fdf1f6);
+ box-shadow:0 8px 20px rgba(150,100,160,.18)}
+.overlay .shell .tray .pass-msg{grid-column:1/-1;align-self:center;justify-self:center}
+@media (max-width:640px){
+ .overlay .shell .tray{width:min(94vw,430px);height:min(33dvh,310px);gap:9px;margin:0 auto}
+ .overlay .shell .tray-piece{padding:4px;border-radius:13px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .overlay .shell .tray{height:calc(92dvh - 140px);gap:10px}
+ .overlay .shell .tray-piece{padding:4px}
+}
