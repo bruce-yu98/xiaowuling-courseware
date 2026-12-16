@@ -102,8 +102,12 @@ function levelName(shell){var t=shell.textContent;
  if(/公主坐跟练/.test(t))return'L1';if(/拼图/.test(t))return'L2';
  if(/插腰/.test(t))return'L3';return null;}
 var prevShell=null;
+function fixPieces(){document.querySelectorAll('.tray-piece').forEach(function(img){
+  var apply=function(){if(img.naturalWidth&&img.naturalHeight)
+   img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
+  if(img.complete)apply();else img.addEventListener('load',apply,{once:true});});}
 function tick(){
- addIntro();renderBadge();
+ addIntro();renderBadge();fixPieces();
  var shell=document.querySelector('.overlay .shell:not(.settle)');
  var settle=document.querySelector('.shell.settle');
  if(shell&&shell!==prevShell){var lv=levelName(shell);

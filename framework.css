@@ -108,3 +108,20 @@
 .fw-princess-static{animation:fwBreathe 4s ease-in-out infinite alternate;transform-origin:50% 100%}
 @keyframes fwBreathe{from{transform:scale(1)}to{transform:scale(1.015)}}
 @media (prefers-reduced-motion:reduce){.fw-princess-static{animation:none}}
+
+/* ===== v13: L2 拼图左右等宽 + 碎片按槽位真实比例（列27/35/38% 行47/53%，整图992×1344） ===== */
+.overlay .shell .puzzle-wrap{grid-template-columns:1fr 1fr;justify-items:center;align-items:center}
+.overlay .shell .puzzle-board{width:min(100%,calc((82dvh - 200px)*.738));aspect-ratio:992/1344;margin:0 auto}
+.overlay .shell .tray{width:100%;align-self:center;align-content:center;justify-content:center}
+.overlay .shell .tray-piece{width:auto;height:min(27dvh,300px);max-height:none;aspect-ratio:auto;object-fit:contain;flex:0 0 auto}
+.overlay .shell .placed-piece,.overlay .shell .board-ghost{object-fit:fill}
+@media (max-width:640px){
+ .overlay .shell .puzzle-wrap{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center}
+ .overlay .shell .puzzle-board{width:min(60vw,250px)}
+ .overlay .shell .tray-piece{height:min(14.5dvh,120px)}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .overlay .shell .puzzle-wrap{grid-template-columns:1fr 1fr}
+ .overlay .shell .puzzle-board{width:min(100%,calc((92dvh - 140px)*.738))}
+ .overlay .shell .tray-piece{height:26dvh}
+}
