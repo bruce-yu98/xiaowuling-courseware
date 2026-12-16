@@ -151,10 +151,19 @@ function holdVideo(){var iv=setInterval(function(){var v=document.querySelector(
 function showClaim(lv,onDone){
  if(document.querySelector('.fw-claim'))return;
  var release=holdVideo();
- var m=el('div','fw-claim','<div class="fw-claim-card"><div class="fw-claim-rays"></div>'+
-  '<img alt="晶石"><div class="fw-claim-txt">获得一枚晶石</div>'+
-  '<button class="fw-claim-btn">'+(lv==='L2'?'✦ 领取晶石 · 继续闯关':'✦ 领取晶石')+'</button></div>');
+ var m=el('div','fw-claim','<div class="fw-claim-dust"></div><div class="fw-claim-card">'+
+  '<div class="fw-meteor"><span class="fw-meteor-trail"></span><img alt="晶石碎片"></div>'+
+  '<div class="fw-claim-txt">获得一枚晶石碎片</div>'+
+  '<button class="fw-claim-btn">'+(lv==='L2'?'✦ 领取晶石碎片 · 继续闯关':'✦ 领取晶石碎片')+'</button></div>');
  m.querySelector('img').src=A.bigstar||'';
+ var dust=m.querySelector('.fw-claim-dust');
+ for(var i=0;i<64;i++){var sp=el('span','fw-dust',i%4?'':'✦');
+  var ang=Math.random()*6.283,rad=12+Math.random()*38;
+  sp.style.left=(50+Math.cos(ang)*rad*1.25)+'%';sp.style.top=(44+Math.sin(ang)*rad)+'%';
+  var sz=i%4?(2+Math.random()*5):(10+Math.random()*18);
+  sp.style.width=sp.style.height=sz+'px';sp.style.fontSize=sz+'px';
+  sp.style.animationDelay=(Math.random()*1.8)+'s';
+  sp.style.animationDuration=(1.4+Math.random()*1.8)+'s';dust.appendChild(sp);}
  document.body.appendChild(m);beep(1318,0,.4);beep(1760,.14,.5);
  m.querySelector('button').onclick=function(){m.remove();release();
   if(lv&&!claimed[lv]){claimed[lv]=1;gainFrag();}
@@ -204,7 +213,8 @@ function addReplay(shell,lv){
 function addPuzzleGuide(shell){
  var wrap=shell.querySelector('.puzzle-wrap');if(!wrap||wrap.querySelector('.fw-guide'))return;
  wrap.style.position='relative';
- var g=el('div','fw-guide','<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M92 20 C70 4,34 36,10 20" fill="none"/></svg><span class="fw-guide-hand">👆</span><span class="fw-guide-txt">把右边碎片拖到左边框里</span>');
+ var g=el('div','fw-guide','<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M92 20 C70 4,34 36,10 20" fill="none"/></svg><span class="fw-guide-star"><i class="fw-guide-trail"></i><img alt="星宝"></span><span class="fw-guide-txt">跟着星宝，把右边碎片拖到左边框里</span>');
+ var gi=g.querySelector('img');if(gi&&A.xingbao)gi.src=A.xingbao;
  wrap.appendChild(g);
  setTimeout(function(){g.classList.add('out');setTimeout(function(){g.remove();},600);},5200);
  wrap.addEventListener('pointerdown',function(){g.remove();},{once:true});}
@@ -462,7 +472,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=21&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=22&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
