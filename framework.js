@@ -68,25 +68,41 @@ function enhanceRec(pane){
   pane.insertBefore(preview,bar);}
  function stopStream(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}}
  async function openCam(){stopStream();
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});
-  showPreview(URL.createObjectURL(new Blob()),true);preview.srcObject=stream;preview.muted=true;preview.play();}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no-camera-api');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:true});}
+  catch(e){stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});}
+  showPreview('',true);preview.removeAttribute('src');preview.srcObject=stream;preview.muted=true;
+  try{await preview.play();}catch(e){}}
  bFlip.onclick=async function(){facing=facing==='user'?'environment':'user';
   if(stream){try{await openCam();}catch(e){}}};
  bUp.onclick=function(){file.click();};
  file.onchange=function(){var f=file.files[0];if(!f)return;
   showPreview(URL.createObjectURL(f),f.type.indexOf('video')===0);
   bGo.style.display=bAgain.style.display='';bRec.style.display='none';};
- bRec.onclick=async function(){
-  try{await openCam();}catch(e){/* 无摄像头：保留原降级选照片 */return;}
+ bRec.onclick=function(){
+  if(bRec.disabled)return;bRec.disabled=true;
+  var oldTip=pane.querySelector('.fw-rec-tip');if(oldTip)oldTip.remove();
+  /* v21: 先闪光321倒计时(必出), 同时后台开摄像头; 失败不静默, 倒计时后提示上传 */
+  var camP=openCam().then(function(){return true;},function(){return false;});
   var n=3,cnt=el('div','fw-count','✦ 3 ✦');pane.appendChild(cnt);beep(880,0,.18);
-  var iv=setInterval(function(){n--;if(n>0){cnt.textContent='✦ '+n+' ✦';beep(880,0,.18);}
-   else{clearInterval(iv);cnt.textContent='✦ 开始 ✦';beep(1320,0,.4);
-    setTimeout(function(){cnt.remove();},600);
+  var iv=setInterval(function(){n--;
+   if(n>0){cnt.textContent='✦ '+n+' ✦';cnt.style.animation='none';void cnt.offsetWidth;cnt.style.animation='';beep(880,0,.18);return;}
+   clearInterval(iv);cnt.textContent='✦ 开始 ✦';beep(1320,0,.4);
+   setTimeout(function(){cnt.remove();},650);
+   camP.then(function(ok){
+    bRec.disabled=false;
+    if(!ok||!stream){
+     var tip=el('div','fw-rec-tip','摄像头没打开哦，请允许摄像头权限再试，或点「本地上传」上传视频 ✦');
+     pane.appendChild(tip);setTimeout(function(){tip.remove();},6000);
+     speak('摄像头没打开，可以点本地上传哦');return;}
     chunks=[];try{rec=new MediaRecorder(stream);}catch(e){rec=null;}
-    if(rec){rec.ondataavailable=function(e){chunks.push(e.data);};
+    if(rec){rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
      rec.onstop=function(){showPreview(URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||'video/webm'})),true);stopStream();};
-     rec.start();}
-    bRec.style.display='none';bStop.style.display='';}},800);};
+     try{rec.start();}catch(e){rec=null;}}
+    if(!rec){var tip2=el('div','fw-rec-tip','这个浏览器不支持录制，请点「本地上传」上传视频 ✦');
+     pane.appendChild(tip2);setTimeout(function(){tip2.remove();},6000);stopStream();return;}
+    bRec.style.display='none';bStop.style.display='';});
+  },850);};
  bStop.onclick=function(){if(rec&&rec.state!=='inactive')rec.stop();else stopStream();
   beep(660,0,.3);bStop.style.display='none';bGo.style.display=bAgain.style.display='';};
  bAgain.onclick=function(){bGo.style.display=bAgain.style.display='none';bRec.style.display='';if(preview)preview.remove();};
@@ -446,7 +462,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=20&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=21&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);

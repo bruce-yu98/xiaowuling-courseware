@@ -180,7 +180,7 @@
 
 /* ===== v20: 21处标注大改 ===== */
 /* 首页: 艺术字标题亮闪闪紫色发光, 去口诀/提示字 */
-.hero-title{background:linear-gradient(100deg,#7b2ff7,#c86bff 30%,#ff8fd8 52%,#8a5cff 75%,#7b2ff7);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(168,85,247,.55)) drop-shadow(0 6px 22px rgba(255,120,210,.35));animation:fwTitleShine 3.2s linear infinite;letter-spacing:.06em}
+.hero-title{background:linear-gradient(100deg,#5b21b6,#7c3aed 30%,#a855f7 52%,#6d28d9 75%,#5b21b6);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 0 14px rgba(168,85,247,.55)) drop-shadow(0 6px 22px rgba(124,58,237,.45));animation:fwTitleShine 3.2s linear infinite;letter-spacing:.06em}
 @keyframes fwTitleShine{to{background-position:220% 0}}
 .chant,.hero-clock{display:none!important}
 /* 徽章: 只留3碎片轮廓+大星框, 统一尺寸比例和谐 */
@@ -192,7 +192,7 @@
 @media (max-width:640px){.fw-badge-frag{width:20px;height:20px}.fw-badge-star{width:27px;height:27px;font-size:23px}}
 /* L1/L3: 去提示字/无摄像头/选照片/我准备好了 */
 .fw-pose .tip,.fw-pose .cam-fallback,.fw-pose .actions{display:none!important}
-.fw-replay{position:absolute;left:14px;bottom:14px;z-index:6;min-height:46px;border:1.5px solid #ffd98a;background:rgba(255,255,255,.94);color:#6b4d8f;border-radius:999px;padding:9px 20px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 22px rgba(90,60,140,.3)}
+.fw-replay{position:absolute;left:128px;bottom:12px;z-index:6;min-height:46px;border:1.5px solid #ffd98a;background:rgba(255,255,255,.94);color:#6b4d8f;border-radius:999px;padding:9px 20px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 8px 22px rgba(90,60,140,.3)}
 .fw-replay-pulse{animation:fwReplayPulse 1.1s ease}
 @keyframes fwReplayPulse{0%{transform:scale(1)}35%{transform:scale(1.045)}100%{transform:scale(1)}}
 /* 录制排下移 + 反转小icon右上角(苹果式) */
@@ -250,3 +250,8 @@
 .fw-prev{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:50%;border:2px solid #ffd98a;background:linear-gradient(145deg,#7b2ff7,#ff8fd8);color:#fff;font-size:25px;font-weight:900;cursor:pointer;box-shadow:0 0 20px rgba(200,107,255,.75);display:grid;place-items:center;padding:0}
 .fw-prev i{position:absolute;right:-3px;top:-5px;font-size:15px;color:#ffe9a8;text-shadow:0 0 10px #ffd166;font-style:normal}
 @media (prefers-reduced-motion:reduce){.hero-title,.fw-congrats-txt,.fw-claim-card img,.fw-claim-rays,.fw-claim-btn,.fw-guide-hand{animation:none}}
+
+/* v21 */
+.fw-rec-tip{position:absolute;inset:auto 12px 76px 12px;z-index:7;background:rgba(58,32,96,.92);color:#fff;border:1.5px solid #ffd98a;border-radius:16px;padding:12px 16px;font-weight:800;text-align:center;box-shadow:0 10px 28px rgba(40,20,80,.4)}
+.fw-count{z-index:9}
+@media(max-width:640px){.fw-replay{left:118px;bottom:10px;padding:8px 14px;font-size:14px}}
