@@ -334,19 +334,24 @@ window.__FW={gainFrag:gainFrag,starShow:starShow,cloud:cloud,xingbao:xingbao};
 })();
 
 /* ===== v8 音效系统: WebAudio 程序化 BGM + 音效 ===== */
+/* v28 BGM 场景逻辑: 剧情/终幕视频自动关, 关卡自动开; 同一♪键手动开关优先
+   (手动关后自动不再打开; 视频中手动开只管本段视频, 下一段视频仍自动关) */
 (function(){
 'use strict';
-var AC=null,master=null,bgmGain=null,bgmTimer=null,on=true,started=false;
+var AC=null,master=null,bgmGain=null,bgmTimer=null,prefOn=true,forceOn=false,scene='home',started=false;
+function isVideoScene(){return scene==='video'||scene==='finale';}
+function bgmOn(){return isVideoScene()?forceOn:prefOn;}
 function ctx(){if(AC)return AC;try{AC=new (window.AudioContext||window.webkitAudioContext)();
  master=AC.createGain();master.gain.value=.9;
  var comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
  bgmGain=AC.createGain();bgmGain.gain.value=0;bgmGain.connect(master);}catch(e){}return AC;}
-function tone(f,t,d,type,vol,dest){if(!ctx()||!on)return;var o=AC.createOscillator(),g=AC.createGain();
+function tone(f,t,d,type,vol,dest){if(!ctx())return;
+ if(dest&&dest===bgmGain){if(!bgmOn())return;}else if(!prefOn)return;var o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'sine';o.frequency.value=f;var s=AC.currentTime+(t||0);
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol||.15,s+.012);
  g.gain.exponentialRampToValueAtTime(.0008,s+(d||.4));
  o.connect(g);g.connect(dest||master);o.start(s);o.stop(s+(d||.4)+.05);}
-function bell(f,t,v){tone(f,t,1.1,'sine',v||.12);tone(f*2.76,t,.5,'sine',(v||.12)*.35);tone(f*5.4,t,.22,'sine',(v||.12)*.12);}
+function bell(f,t,v,dest){tone(f,t,1.1,'sine',v||.12,dest);tone(f*2.76,t,.5,'sine',(v||.12)*.35,dest);tone(f*5.4,t,.22,'sine',(v||.12)*.12,dest);}
 var S={
  click:function(){bell(1568,0,.07);},
  snap:function(){tone(740,0,.12,'triangle',.14);bell(1480,.03,.10);},
@@ -362,8 +367,8 @@ var S={
 var SCALE=[698.46,783.99,880,1046.5,1174.66,1396.91,1567.98,1760];
 var MEL=[4,-1,3,5,-1,4,2,-1, 3,-1,4,-1,6,5,4,-1, 2,-1,3,4,-1,3,1,-1, 0,-1,2,-1,4,-1,-1,-1];
 var step=0;
-function bgmStep(){if(!on)return;var n=MEL[step%MEL.length];
- if(n>=0)bell(SCALE[n],0,.045);
+function bgmStep(){if(!bgmOn())return;var n=MEL[step%MEL.length];
+ if(n>=0)bell(SCALE[n],0,.045,bgmGain);
  if(step%16===0){var root=step%32===0?174.61:146.83;
   [root,root*1.5,root*2].forEach(function(f){tone(f,0,7.6,'sine',.020,bgmGain);});}
  if(step%8===4)tone(349.23,0,3.4,'triangle',.016,bgmGain);
@@ -371,25 +376,47 @@ function bgmStep(){if(!on)return;var n=MEL[step%MEL.length];
 function bgmStart(){if(started||!ctx())return;started=true;AC.resume&&AC.resume();
  bgmGain.gain.cancelScheduledValues(AC.currentTime);
  bgmGain.gain.setValueAtTime(bgmGain.gain.value,AC.currentTime);
- bgmGain.gain.linearRampToValueAtTime(on?1:0,AC.currentTime+3.0);
+ bgmGain.gain.linearRampToValueAtTime(bgmOn()?1:0,AC.currentTime+(bgmOn()?3.0:.3));
  bgmStep();bgmTimer=setInterval(bgmStep,450);}
-function bgmSet(v){on=v;if(!AC)return;
+function applyBgm(fade){
+ btn.classList.toggle('off',!bgmOn());btn.textContent=bgmOn()?'♪':'✕';
+ if(!AC||!bgmGain)return;
  bgmGain.gain.cancelScheduledValues(AC.currentTime);
  bgmGain.gain.setValueAtTime(bgmGain.gain.value,AC.currentTime);
- bgmGain.gain.linearRampToValueAtTime(v?1:0,AC.currentTime+.6);
- if(v)AC.resume&&AC.resume();}
+ bgmGain.gain.linearRampToValueAtTime(bgmOn()?1:0,AC.currentTime+(fade==null?.6:fade));
+ if(bgmOn()&&AC.resume)AC.resume();}
+function bgmSet(v){prefOn=!!v;forceOn=!!v&&isVideoScene();if(v)bgmStart();applyBgm(.6);}
+/* 场景判定: 终幕视频 > 祝贺 > 关卡/领取/结算 > 剧情视频舞台 > 首页 */
+function detectScene(){
+ if(document.querySelector('.fw-finale video'))return'finale';
+ if(document.querySelector('.fw-finale'))return'other';
+ if(document.querySelector('.overlay .shell')||document.querySelector('.shell.settle')||
+    document.querySelector('.fw-claim'))return'level';
+ if(document.querySelector('.video-stage')){
+  var mv=document.querySelector('.vs-video');
+  return(mv&&mv.ended)?'other':'video';}
+ return'home';}
+function updateScene(){var s=detectScene();if(s===scene)return;
+ if((s==='video'||s==='finale')&&!isVideoScene())forceOn=false;
+ scene=s;applyBgm(.6);}
 /* 开关按钮 */
 var btn=document.createElement('button');btn.className='fw-snd';btn.textContent='♪';
-btn.setAttribute('aria-label','音乐音效开关');btn.title='音乐/音效';
-btn.onclick=function(e){e.stopPropagation();bgmSet(!on);
- btn.classList.toggle('off',!on);btn.textContent=on?'♪':'✕';
- if(on)S.click();};
+btn.setAttribute('aria-label','音乐音效开关');
+btn.onclick=function(e){e.stopPropagation();
+ if(bgmOn()){prefOn=false;forceOn=false;}
+ else{prefOn=true;if(isVideoScene())forceOn=true;bgmStart();}
+ applyBgm(.45);
+ if(bgmOn())S.click();};
 document.body.appendChild(btn);
 /* 事件挂钩 */
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('button');if(!b||b===btn)return;
- if(/开始冒险/.test(b.textContent)){bgmStart();S.cloud();}
+ if(/开始冒险/.test(b.textContent)){scene='video';forceOn=false;bgmStart();applyBgm(.3);S.cloud();}
+ else if(b.classList&&b.classList.contains('fw-prev')){scene='video';forceOn=false;applyBgm(.45);S.click();}
  else S.click();},true);
+setInterval(updateScene,250);
+['play','pause','ended'].forEach(function(ev){
+ document.addEventListener(ev,function(){setTimeout(updateScene,0);},true);});
 var placed=0,fragN=0,passSeen=false;
 new MutationObserver(function(){
  var p=document.querySelectorAll('.placed-piece').length;
@@ -407,7 +434,7 @@ new MutationObserver(function(){
   S.count(!/^[0-9]$/.test(cnt.textContent));}
  if(!cnt)window.__fwCnt=null;
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
-window.__FW_SND={start:bgmStart,set:bgmSet,sfx:S,isOn:function(){return on;}};
+window.__FW_SND={start:bgmStart,set:bgmSet,sfx:S,isOn:bgmOn,scene:function(){return scene;}};
 })();
 
 /* ===== v19 标注反馈模式: ?mark=1 开启, 普通链接不显示 ===== */
@@ -525,7 +552,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=27&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=28&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
