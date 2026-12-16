@@ -234,3 +234,142 @@ new MutationObserver(function(){
 }).observe(document.body,{childList:true,subtree:true,characterData:true});
 window.__FW_SND={start:bgmStart,set:bgmSet,sfx:S,isOn:function(){return on;}};
 })();
+
+/* ===== v19 标注反馈模式: ?mark=1 开启, 普通链接不显示 ===== */
+(function(){
+'use strict';
+var params=new URLSearchParams(location.search);
+if(params.get('mark')!=='1')return;
+var KEY='fw-marks-v19',marks=[],marking=true,nextId=1;
+try{marks=JSON.parse(localStorage.getItem(KEY)||'[]')||[];}catch(e){marks=[];}
+marks.forEach(function(m){if(m.id>=nextId)nextId=m.id+1;});
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(marks));}catch(e){}}
+function pageState(){
+ var settle=document.querySelector('.shell.settle');if(settle)return'结算页';
+ var shell=document.querySelector('.overlay .shell:not(.settle)');
+ if(shell){var t=shell.textContent;
+  if(/公主坐跟练/.test(t))return'第1关·公主坐跟练';
+  if(/拼图/.test(t))return'第2关·插腰手位拼图';
+  if(/插腰/.test(t))return'第3关·插腰手位跟练';
+  return'关卡弹窗';}
+ var vs=document.querySelector('.video-stage');
+ if(vs&&vs.offsetParent!==null){var m=document.body.textContent.match(/(\d{1,2}:\d{2})\s*\/\s*\d{1,2}:\d{2}/);
+  return'剧情视频'+(m?' '+m[1]:'');}
+ if(document.querySelector('.hero-copy'))return'首页';
+ return'页面';}
+/* 捕获层: 标注开启时拦截点击, 不误触页面按钮; 暂停后可正常操作翻页 */
+var layer=el('div','fw-mark-layer');document.body.appendChild(layer);
+var hint=el('div','fw-mark-hint','✎ 标注模式：点任意位置落标记写诉求 · 要翻页/进关先点「暂停标注」');
+document.body.appendChild(hint);
+var panel=el('div','fw-mark-panel');
+panel.innerHTML='<div class="fw-mark-head"><strong>修改标注</strong><span class="fw-mark-count"></span></div>'+
+ '<div class="fw-mark-list"></div>'+
+ '<div class="fw-mark-empty">还没有标记，点页面任意位置添加</div>'+
+ '<div class="fw-mark-actions">'+
+ '<button data-a="toggle">暂停标注</button>'+
+ '<button data-a="copy" class="primary">一键复制全部反馈</button>'+
+ '<button data-a="clear">清空</button>'+
+ '<button data-a="exit">退出模式</button></div>';
+document.body.appendChild(panel);
+var listEl=panel.querySelector('.fw-mark-list'),emptyEl=panel.querySelector('.fw-mark-empty'),
+    countEl=panel.querySelector('.fw-mark-count'),toggleBtn=panel.querySelector('[data-a=toggle]');
+var editor=null;
+function closeEditor(){if(editor){editor.remove();editor=null;}}
+function renumber(){marks.forEach(function(m,i){m.no=i+1;});}
+function render(){
+ renumber();save();
+ document.querySelectorAll('.fw-mark-dot').forEach(function(d){d.remove();});
+ marks.forEach(function(m){
+  var d=el('button','fw-mark-dot',String(m.no));
+  d.style.left=m.x+'%';d.style.top=m.y+'%';d.title='['+m.state+'] '+m.text;
+  d.onclick=function(e){e.stopPropagation();openEditor(m);};
+  document.body.appendChild(d);});
+ listEl.innerHTML='';
+ marks.forEach(function(m){
+  var row=el('div','fw-mark-row');
+  var num=el('span','fw-mark-num',String(m.no));
+  var body=el('div','fw-mark-body');
+  var st=el('div','fw-mark-state','['+m.state+']');
+  var tx=el('div','fw-mark-text');tx.textContent=m.text;
+  body.appendChild(st);body.appendChild(tx);
+  var del=el('button','fw-mark-del','✕');del.title='删除这条标记';
+  del.onclick=function(){marks=marks.filter(function(x){return x.id!==m.id;});closeEditor();render();};
+  row.onclick=function(e){if(e.target!==del)openEditor(m);};
+  row.appendChild(num);row.appendChild(body);row.appendChild(del);
+  listEl.appendChild(row);});
+ emptyEl.style.display=marks.length?'none':'';
+ countEl.textContent=marks.length?('共 '+marks.length+' 处'):'';
+}
+function openEditor(m,isNew){
+ closeEditor();
+ editor=el('div','fw-mark-editor');
+ editor.innerHTML='<div class="fw-mark-ed-head">标记 '+m.no+' · '+m.state+'</div>'+
+  '<textarea rows="3" placeholder="这里要怎么改？写给好大儿…"></textarea>'+
+  '<div class="fw-mark-ed-actions"><button data-a="del">删除</button>'+
+  '<button data-a="cancel">取消</button><button data-a="ok" class="primary">保存</button></div>';
+ var ta=editor.querySelector('textarea');ta.value=m.text||'';
+ document.body.appendChild(editor);
+ /* 定位: 跟随标记, 靠右/靠下时翻向, 不出屏 */
+ var px=m.x/100*innerWidth,py=m.y/100*innerHeight;
+ editor.style.left=Math.max(10,Math.min(px+16,innerWidth-310))+'px';
+ editor.style.top=Math.max(10,Math.min(py+16,innerHeight-220))+'px';
+ setTimeout(function(){ta.focus();},30);
+ editor.querySelector('[data-a=ok]').onclick=function(){
+  var v=ta.value.trim();
+  if(!v){if(isNew)marks=marks.filter(function(x){return x.id!==m.id;});}
+  else m.text=v;
+  closeEditor();render();};
+ editor.querySelector('[data-a=cancel]').onclick=function(){
+  if(isNew&&!m.text)marks=marks.filter(function(x){return x.id!==m.id;});
+  closeEditor();render();};
+ editor.querySelector('[data-a=del]').onclick=function(){
+  marks=marks.filter(function(x){return x.id!==m.id;});closeEditor();render();};
+ ta.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))editor.querySelector('[data-a=ok]').click();
+  if(e.key==='Escape')editor.querySelector('[data-a=cancel]').click();});
+}
+layer.addEventListener('click',function(e){
+ var m={id:nextId++,no:marks.length+1,
+  x:Math.round(e.clientX/innerWidth*1000)/10,
+  y:Math.round(e.clientY/innerHeight*1000)/10,
+  state:pageState(),text:''};
+ marks.push(m);render();openEditor(m,true);});
+function setMarking(v){marking=v;
+ layer.style.display=v?'':'none';
+ hint.style.display=v?'':'none';
+ toggleBtn.textContent=v?'暂停标注':'继续标注';
+ toggleBtn.classList.toggle('primary',!v);}
+toggleBtn.onclick=function(){closeEditor();setMarking(!marking);};
+panel.querySelector('[data-a=clear]').onclick=function(){
+ if(!marks.length)return;marks=[];closeEditor();render();};
+panel.querySelector('[data-a=exit]').onclick=function(){
+ closeEditor();layer.remove();hint.remove();panel.remove();
+ document.querySelectorAll('.fw-mark-dot').forEach(function(d){d.remove();});
+ try{params.delete('mark');
+  history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
+function feedbackText(){
+ var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
+  '页面：'+location.origin+location.pathname+'?v=19&mark=1',
+  '屏幕：'+innerWidth+'×'+innerHeight,''];
+ marks.forEach(function(m){
+  lines.push(m.no+'. ['+m.state+'] '+m.text);
+  lines.push('   位置：横向 '+m.x+'% · 纵向 '+m.y+'%');});
+ return lines.join('\n');}
+panel.querySelector('[data-a=copy]').onclick=function(){
+ var btn=this;
+ if(!marks.length){btn.textContent='先点页面加标记';setTimeout(function(){btn.textContent='一键复制全部反馈';},1600);return;}
+ var txt=feedbackText();
+ function done(){btn.textContent='✓ 已复制，发给好大儿吧';
+  setTimeout(function(){btn.textContent='一键复制全部反馈';},2200);}
+ function fallback(){var ta=el('textarea');ta.value=txt;
+  ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);
+  ta.select();try{document.execCommand('copy');done();}catch(e){
+   btn.textContent='复制失败，长按面板文字手动复制';}
+  ta.remove();}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(txt).then(done,fallback);
+ else fallback();};
+render();setMarking(true);
+window.__FW_MARK={marks:function(){return marks.slice();},text:feedbackText};
+})();

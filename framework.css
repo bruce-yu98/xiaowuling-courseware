@@ -146,3 +146,34 @@
  .overlay .shell .tray{height:calc(92dvh - 140px);gap:10px}
  .overlay .shell .tray-piece{padding:4px}
 }
+
+/* ===== v19 标注反馈模式 (?mark=1, 普通链接不显示) ===== */
+.fw-mark-layer{position:fixed;inset:0;z-index:985;cursor:crosshair;background:rgba(255,60,80,.03);box-shadow:inset 0 0 0 3px rgba(255,45,75,.55)}
+.fw-mark-hint{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:991;background:rgba(190,18,45,.92);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:9px 18px;box-shadow:0 10px 28px rgba(120,10,35,.4);white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.fw-mark-dot{position:fixed;z-index:986;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#ff2d4b;border:2.5px solid #fff;color:#fff;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer;box-shadow:0 0 0 5px rgba(255,45,75,.28),0 6px 18px rgba(190,18,45,.55);display:grid;place-items:center;padding:0}
+.fw-mark-dot:after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top:9px solid #ff2d4b;border-bottom:0}
+.fw-mark-panel{position:fixed;right:max(12px,env(safe-area-inset-right));top:64px;z-index:990;width:min(320px,92vw);max-height:calc(100dvh - 84px);display:flex;flex-direction:column;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:2px solid #ff8fa3;border-radius:20px;box-shadow:0 22px 54px rgba(90,20,50,.35);padding:14px;color:#4a2436}
+.fw-mark-head{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}
+.fw-mark-count{color:#c2183a;font-size:13px;font-weight:800}
+.fw-mark-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+.fw-mark-row{display:flex;gap:9px;align-items:flex-start;background:#fff5f7;border:1.5px solid #ffd3dc;border-radius:14px;padding:9px 10px;cursor:pointer}
+.fw-mark-num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#ff2d4b;color:#fff;font-weight:900;font-size:13px;display:grid;place-items:center}
+.fw-mark-body{flex:1;min-width:0}
+.fw-mark-state{font-size:12px;font-weight:800;color:#c2183a}
+.fw-mark-text{font-size:14px;line-height:1.45;word-break:break-word}
+.fw-mark-del{flex:0 0 auto;border:0;background:transparent;color:#c2183a;font-size:15px;cursor:pointer;padding:2px 4px}
+.fw-mark-empty{color:#9a7284;font-size:13.5px;text-align:center;padding:14px 6px}
+.fw-mark-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fw-mark-actions button,.fw-mark-ed-actions button{min-height:44px;border:1.5px solid #ffb3c1;background:#fff;color:#a11236;border-radius:999px;padding:8px 12px;font-weight:900;font-size:14px;cursor:pointer}
+.fw-mark-actions button.primary,.fw-mark-ed-actions button.primary{background:linear-gradient(135deg,#ff2d4b,#ff7a59);color:#fff;border-color:transparent}
+.fw-mark-actions [data-a=copy]{grid-column:1/-1}
+.fw-mark-editor{position:fixed;z-index:992;width:min(300px,92vw);background:#fff;border:2px solid #ff2d4b;border-radius:18px;box-shadow:0 24px 60px rgba(90,20,50,.45);padding:14px;color:#4a2436}
+.fw-mark-ed-head{font-weight:900;color:#c2183a;margin-bottom:8px}
+.fw-mark-editor textarea{width:100%;box-sizing:border-box;border:1.5px solid #ffd3dc;border-radius:12px;padding:10px;font-size:15px;line-height:1.5;resize:vertical;font-family:inherit}
+.fw-mark-ed-actions{display:flex;gap:8px;margin-top:10px}
+.fw-mark-ed-actions button{flex:1;min-height:42px}
+@media (max-width:640px){
+ .fw-mark-hint{font-size:12.5px;top:auto;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46dvh)}
+ .fw-mark-panel{left:8px;right:8px;top:auto;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-height:44dvh}
+ .fw-mark-dot{width:34px;height:34px}
+}
