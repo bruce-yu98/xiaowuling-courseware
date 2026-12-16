@@ -140,32 +140,49 @@ var ORBITS={
  L1:{gif:'princess',still:'princessStatic',alt:'小舞灵公主坐示范',iw:340,ih:453,
   coords:[[32,51.5,68,51.5],[50,51.5,50,78],[38,78,62,78]],dots:[[50,51.5],[50,78]]},
  L3:{gif:'waist',still:'waistStatic',alt:'小舞灵插腰手位示范',iw:420,ih:560,
-  coords:[[29,50,69,50],[49,50,49,60],[15,60,83,60]],dots:[[49,50],[49,60]]}};
-function startOrbit(pane,lv){var cfg=ORBITS[lv||'L1'];var img=pane&&pane.querySelector('img');
- if(!img||!cfg||!A[cfg.gif])return;
- img.alt=cfg.alt;
- img.classList.remove('fw-princess-static');img.classList.add('fw-princess-gif');
+  coords:[[32,52,68,52],[50,52,50,61.5],[23,61.5,72,61.5]],dots:[[50,52],[50,61.5]]}};
+/* v29 根因修复: 不再改 Vue 绑定的 img.src(Vue重渲染/元素替换会还原旧静态图且dataset残留不再重试,
+   表现为L3旧大图+新参考线压脸)。改为框架自有覆盖图层, 每tick自检缺失/被还原即恢复。 */
+function ensureOrbitImg(pane,cfg){
+ var img=pane.querySelector('img.fw-orbit-img');
+ if(!img){img=el('img','fw-orbit-img');img.alt=cfg.alt;
+  var svg=pane.querySelector('svg.reflines');
+  if(svg)pane.insertBefore(img,svg);else pane.appendChild(img);}
+ pane.querySelectorAll('img:not(.fw-orbit-img)').forEach(function(o){o.classList.add('fw-orbit-hidden');});
+ return img;}
+function startOrbit(pane,lv){var cfg=ORBITS[lv||'L1'];if(!pane||!cfg||!A[cfg.gif])return;
+ var img=ensureOrbitImg(pane,cfg);
  clearTimeout(pane._fwOrbitT);
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
-  pane.dataset.fwOrbit='stopped';if(A[cfg.still])img.src=A[cfg.still];return;}
+  pane._fwOrbitState={lv:lv,playing:false};pane.dataset.fwOrbit='stopped';
+  if(A[cfg.still])img.src=A[cfg.still];return;}
+ pane._fwOrbitState={lv:lv,playing:true,started:Date.now()};
  pane.dataset.fwOrbit='playing';
  var src=A[cfg.gif];
- if(img.src===src){img.src='';requestAnimationFrame(function(){img.src=src;});}
- else img.src=src;
+ img.removeAttribute('src');
+ requestAnimationFrame(function(){if(img.isConnected)img.src=src;});
  pane._fwOrbitT=setTimeout(function(){if(!pane.isConnected)return;
-  pane.dataset.fwOrbit='stopped';
-  if(A[cfg.still])img.src=A[cfg.still];},5200);}
+  pane._fwOrbitState={lv:lv,playing:false};pane.dataset.fwOrbit='stopped';
+  var im=pane.querySelector('img.fw-orbit-img');
+  if(im&&A[cfg.still])im.src=A[cfg.still];},5200);}
 function alignPose(shell,lv){var cfg=ORBITS[lv];if(!cfg)return;
  var pane=shell.querySelector('.pane.standard');if(!pane)return;
- var std=pane.querySelector('img'),svg=pane.querySelector('svg.reflines');if(!std)return;
- if(!pane.dataset.fwOrbit)startOrbit(pane,lv);
+ var svg=pane.querySelector('svg.reflines');
+ var st=pane._fwOrbitState;
+ if(!st||st.lv!==lv){startOrbit(pane,lv);st=pane._fwOrbitState;}
+ var std=ensureOrbitImg(pane,cfg);
+ /* 自愈: 覆盖层被移除/ src被还原或清空时按状态恢复(播放中且未超时=GIF, 否则正面静态) */
+ var want=(st&&st.playing&&Date.now()-st.started<5200)?A[cfg.gif]:A[cfg.still];
+ if(want&&std.getAttribute('src')!==want){
+  if(st&&st.playing&&Date.now()-st.started>=5200){st.playing=false;pane.dataset.fwOrbit='stopped';}
+  std.src=want;}
  if(!svg)return;
  var lines=svg.querySelectorAll('line'),dots=svg.querySelectorAll('circle');
  lines.forEach(function(l,i){if(cfg.coords[i]){l.setAttribute('x1',cfg.coords[i][0]);l.setAttribute('y1',cfg.coords[i][1]);
   l.setAttribute('x2',cfg.coords[i][2]);l.setAttribute('y2',cfg.coords[i][3]);}});
  dots.forEach(function(c,i){if(cfg.dots[i]){c.setAttribute('cx',cfg.dots[i][0]);c.setAttribute('cy',cfg.dots[i][1]);}});
- /* svg 精确覆盖 object-fit:contain 后的实际图片区域，随容器缩放比例一致 */
- var iw=std.naturalWidth||cfg.iw,ih=std.naturalHeight||cfg.ih;
+ /* svg 精确覆盖 object-fit:contain 后的实际图片区域(用素材固定比例, 不受旧图natural尺寸影响) */
+ var iw=cfg.iw,ih=cfg.ih;
  var pr=pane.getBoundingClientRect(),ir=std.getBoundingClientRect();
  if(!pr.width||!ir.width)return;
  var scale=Math.min(ir.width/iw,ir.height/ih),w=iw*scale,h=ih*scale;
@@ -552,7 +569,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=28&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=29&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);

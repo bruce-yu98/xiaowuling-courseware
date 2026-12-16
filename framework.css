@@ -330,3 +330,10 @@
 
 /* ===== v26/v27: L1/L3 有背景环绕GIF, 浅色影棚底作圆角卡片 ===== */
 .overlay .shell .pane.standard img.fw-princess-gif,.overlay .shell .pane.standard img.fw-princess-static{border-radius:18px}
+
+/* ===== v29: L1/L3 环绕GIF框架自有覆盖层(完整contain不裁头, 参考线在图上层) ===== */
+.overlay .shell .pane.standard{position:relative}
+.overlay .shell .pane.standard img.fw-orbit-img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;border-radius:18px;z-index:1}
+.overlay .shell .pane.standard img.fw-orbit-hidden{display:none!important}
+.overlay .shell .pane.standard svg.reflines{z-index:2}
+.overlay .shell .pane.standard figcaption,.overlay .shell .pane.standard .fw-replay{z-index:3}
