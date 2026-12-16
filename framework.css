@@ -318,7 +318,7 @@
 /* 6 拼图页右上角/过关文案去掉 */
 .fw-puzzle .pass-msg{display:none!important}
 /* 7 首页标题艺术字(紫色保持, 更深紫流光+楷体笔画感) */
-.hero-title{position:relative;font-family:"STKaiti SC","STKaiti","KaiTi","楷体","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900;letter-spacing:.1em;background:linear-gradient(100deg,#4c1d95,#6d28d9 26%,#9333ea 46%,#d8b4fe 54%,#7c3aed 66%,#4c1d95 92%);background-size:220% 100%;filter:drop-shadow(0 0 9px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(147,51,234,.55)) drop-shadow(0 7px 20px rgba(76,29,149,.45))}
+.hero-title{position:relative;font-family:"YouYuan","幼圆","Yuanti SC","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-weight:900;letter-spacing:.08em;background:linear-gradient(100deg,#5b21b6,#7c3aed 28%,#a855f7 46%,#e9d5ff 54%,#8b5cf6 66%,#5b21b6 92%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 0 rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(216,180,254,.85)) drop-shadow(0 0 22px rgba(147,51,234,.55)) drop-shadow(0 7px 20px rgba(76,29,149,.4))}
 .hero-title:before,.hero-title:after{content:'✦';position:absolute;top:-.32em;font-size:.34em;color:#e9b949;-webkit-text-fill-color:#e9b949;text-shadow:0 0 12px rgba(255,205,90,.95);animation:fwTwinkle 1.5s ease-in-out infinite alternate}
 .hero-title:before{left:-.55em}.hero-title:after{right:-.55em;animation-delay:.7s}
 @media (prefers-reduced-motion:reduce){.fw-stream-star,.fw-guide-star{animation:none}.fw-stream-star{opacity:.8}.hero-title:before,.hero-title:after{animation:none}}
