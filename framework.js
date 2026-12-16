@@ -28,27 +28,24 @@ function renderBadge(){var box=document.querySelector('.crystals');if(!box)retur
   var m=s.textContent.match(/⭐\s*(\d+)/);if(m)total=m[1];});
  var b=box.querySelector('.fw-badge');
  if(!b){b=el('span','fw-badge',
-  '<i class="fw-frag fw-badge-frag" title="第1关碎片"></i><i class="fw-frag fw-badge-frag" title="第2关碎片"></i><i class="fw-frag fw-badge-frag" title="第3关碎片"></i><span class="fw-badge-star" title="星愿大星石">★</span><span class="fw-badge-total"></span>');
+  '<i class="fw-frag fw-badge-frag" title="第1关碎片"></i><i class="fw-frag fw-badge-frag" title="第2关碎片"></i><i class="fw-frag fw-badge-frag" title="第3关碎片"></i><span class="fw-badge-star" title="星愿大星石">★</span>');
   box.appendChild(b);}
  b.querySelectorAll('.fw-badge-frag').forEach(function(f,i){f.classList.toggle('got',i<frags);});
  b.querySelector('.fw-badge-star').classList.toggle('lit',frags>=3);
- var t=b.querySelector('.fw-badge-total'),txt=total?('⭐'+total):'';
- if(t.textContent!==txt)t.textContent=txt;
  var label='星石碎片 '+frags+'/3'+(frags>=3?'，大星石已点亮':'');
  if(box.getAttribute('aria-label')!==label)box.setAttribute('aria-label',label);}
 function starShow(){if(starShown)return;starShown=true;
  var s=el('div','fw-starshow');var W=innerWidth,H=innerHeight;
- for(var i=0;i<70;i++){var p=el('span','sp','✦');var left=i%2===0;
-  p.style.left=(left?Math.random()*W*.18:W*.82+Math.random()*W*.18)+'px';
-  p.style.top=(Math.random()*H)+'px';p.style.fontSize=(14+Math.random()*26)+'px';
+ for(var i=0;i<240;i++){var p=el('span','sp',i%3?'✦':'★');var left=i%2===0;
+  p.style.left=(Math.random()*W)+'px';
+  p.style.top=(Math.random()*H)+'px';p.style.fontSize=(10+Math.random()*34)+'px';
   p.style.setProperty('--tx',(W/2-parseFloat(p.style.left))+'px');
   p.style.setProperty('--ty',(H*.48-parseFloat(p.style.top))+'px');
   p.style.animationDelay=(Math.random()*.35)+'s';s.appendChild(p);}
  var img=el('img','big');img.src=A.bigstar||'';img.alt='星愿大星石';s.appendChild(img);
- s.appendChild(el('div','cap','三块碎片合体啦！星愿大星石已经发放 ✦'));
  beep(1046,.85,.5);beep(1318,1,.5);beep(1568,1.15,.7);
  s.onclick=function(){s.remove();};document.body.appendChild(s);
- setTimeout(function(){if(s.parentNode)s.remove();},5200);}
+ setTimeout(function(){if(s.parentNode)s.remove();},6500);}
 /* 4) 星宝跳出 + 语音 */
 function xingbao(){var x=el('div','fw-xingbao','<div class="bubble">小朋友，准备好跟我闯关啦！</div>');
  var img=el('img');img.src=A.xingbao||'';img.alt='小星宝';x.appendChild(img);document.body.appendChild(x);
@@ -58,9 +55,10 @@ function xingbao(){var x=el('div','fw-xingbao','<div class="bubble">小朋友，
 function enhanceRec(pane){
  if(pane.dataset.fwRec)return;pane.dataset.fwRec='1';pane.style.position='relative';
  var bar=el('div','fw-rec');var stream=null,rec=null,chunks=[],facing='user',preview=null;
- var bRec=el('button','rec','● 点击录制'),bFlip=el('button','','⇄ 摄像头反转'),
-     bUp=el('button','','⬆ 本地上传'),bAgain=el('button','','↺ 重新录制'),
-     bStop=el('button','rec','■ 结束录制'),bGo=el('button','','▶ 继续观看');
+ var bRec=el('button','rec','● 开始录制'),bFlip=el('button','fw-flip',''),
+     bUp=el('button','','⬆ 本地上传'),bAgain=el('button','','↺ 再试一次'),
+     bStop=el('button','rec','■ 结束录制'),bGo=el('button','rec','✓ 确认上传');
+ bFlip.title='摄像头反转';bFlip.setAttribute('aria-label','摄像头反转');
  bStop.style.display=bGo.style.display=bAgain.style.display='none';
  var file=el('input');file.type='file';file.accept='video/*,image/*';file.style.display='none';
  function showPreview(src,isVideo){if(preview)preview.remove();
@@ -80,9 +78,9 @@ function enhanceRec(pane){
   bGo.style.display=bAgain.style.display='';bRec.style.display='none';};
  bRec.onclick=async function(){
   try{await openCam();}catch(e){/* 无摄像头：保留原降级选照片 */return;}
-  var n=3,cnt=el('div','fw-count','3');pane.appendChild(cnt);beep(880,0,.18);
-  var iv=setInterval(function(){n--;if(n>0){cnt.textContent=n;beep(880,0,.18);}
-   else{clearInterval(iv);cnt.textContent='开始！';beep(1320,0,.4);
+  var n=3,cnt=el('div','fw-count','✦ 3 ✦');pane.appendChild(cnt);beep(880,0,.18);
+  var iv=setInterval(function(){n--;if(n>0){cnt.textContent='✦ '+n+' ✦';beep(880,0,.18);}
+   else{clearInterval(iv);cnt.textContent='✦ 开始 ✦';beep(1320,0,.4);
     setTimeout(function(){cnt.remove();},600);
     chunks=[];try{rec=new MediaRecorder(stream);}catch(e){rec=null;}
     if(rec){rec.ondataavailable=function(e){chunks.push(e.data);};
@@ -93,10 +91,11 @@ function enhanceRec(pane){
   beep(660,0,.3);bStop.style.display='none';bGo.style.display=bAgain.style.display='';};
  bAgain.onclick=function(){bGo.style.display=bAgain.style.display='none';bRec.style.display='';if(preview)preview.remove();};
  bGo.onclick=function(){pane.dataset.fwDone='1';stopStream();
-  var shell=pane.closest('.shell');var close=shell&&shell.querySelector('.icon-btn');
-  cloud();if(close)close.click();};
- [bRec,bFlip,bUp,bAgain,bStop,bGo].forEach(function(b){bar.appendChild(b);});
- pane.appendChild(bar);pane.appendChild(file);}
+  var shell=pane.closest('.shell');var lv=shell?levelName(shell):null;
+  bGo.textContent='✓ 已确认';bGo.disabled=true;
+  showClaim(lv,function(){finishLevel(shell,lv);});};
+ [bRec,bUp,bAgain,bStop,bGo].forEach(function(b){bar.appendChild(b);});
+ pane.appendChild(bar);pane.appendChild(file);pane.appendChild(bFlip);}
 /* 6) 关卡生命周期观察 */
 function levelName(shell){var t=shell.textContent;
  if(/公主坐跟练/.test(t))return'L1';if(/拼图/.test(t))return'L2';
@@ -126,30 +125,127 @@ function alignL1(shell){var pane=shell.querySelector('.pane.standard');if(!pane)
 window.addEventListener('resize',function(){
  var shell=document.querySelector('.overlay .shell:not(.settle)');
  if(shell&&levelName(shell)==='L1')alignL1(shell);});
+
+/* ===== v20: 领取晶石 / 终幕视频 / 祝贺 / 重开上一关 / 再看一遍 / 拼图引导 ===== */
+var claimed={},finaleDone=false;
+function holdVideo(){var iv=setInterval(function(){var v=document.querySelector('.vs-video');
+ if(v&&!v.paused)v.pause();},120);return function(){clearInterval(iv);
+ var v=document.querySelector('.vs-video');
+ if(v&&!document.querySelector('.overlay .shell'))v.play().catch(function(){});};}
+function showClaim(lv,onDone){
+ if(document.querySelector('.fw-claim'))return;
+ var release=holdVideo();
+ var m=el('div','fw-claim','<div class="fw-claim-card"><div class="fw-claim-rays"></div>'+
+  '<img alt="晶石"><div class="fw-claim-txt">获得一枚晶石</div>'+
+  '<button class="fw-claim-btn">'+(lv==='L2'?'✦ 领取晶石 · 继续闯关':'✦ 领取晶石')+'</button></div>');
+ m.querySelector('img').src=A.bigstar||'';
+ document.body.appendChild(m);beep(1318,0,.4);beep(1760,.14,.5);
+ m.querySelector('button').onclick=function(){m.remove();release();
+  if(lv&&!claimed[lv]){claimed[lv]=1;gainFrag();}
+  if(onDone)onDone();};}
+function finishLevel(shell,lv){
+ if(lv==='L3'&&!finaleDone){finaleDone=true;finale(shell);return;}
+ var close=shell&&shell.querySelector('.icon-btn');cloud();if(close)close.click();}
+function finale(shell){
+ var release=holdVideo();
+ var m=el('div','fw-finale','<video playsinline webkit-playsinline></video>'+
+  '<div class="fw-finale-bar"><i></i></div><button class="fw-finale-skip">跳过 ›</button>'+
+  '<div class="fw-finale-hint">✦ 精彩回顾 ✦</div>');
+ document.body.appendChild(m);cloud();
+ var v=m.querySelector('video'),bar=m.querySelector('.fw-finale-bar i'),done=false;
+ v.src=window.__XLW_VID_URL||'';
+ function toCongrats(){if(done)return;done=true;try{v.pause();}catch(e){}
+  m.innerHTML='<div class="fw-congrats"><span class="fw-congrats-stars"></span>'+
+   '<div class="fw-congrats-txt">祝贺小朋友<br>闯关成功</div>'+
+   '<div class="fw-congrats-sub">✦ 点一下屏幕领取大星石 ✦</div></div>';
+  var st=m.querySelector('.fw-congrats-stars');
+  for(var i=0;i<90;i++){var p=el('span','sp',i%3?'✦':'★');
+   p.style.left=Math.random()*100+'%';p.style.top=Math.random()*100+'%';
+   p.style.fontSize=(10+Math.random()*26)+'px';p.style.animationDelay=(Math.random()*1.6)+'s';
+   st.appendChild(p);}
+  beep(1046,0,.5);beep(1318,.15,.5);beep(1568,.3,.7);
+  m.onclick=function(){m.remove();release();
+   var close=shell&&shell.querySelector('.icon-btn');cloud();if(close)close.click();
+   setTimeout(function(){var main=document.querySelector('.vs-video');
+    if(main&&main.duration)main.currentTime=Math.max(0,main.duration-.3);},1750);};}
+ v.addEventListener('loadedmetadata',function(){
+  v.currentTime=Math.max(0,(v.duration||60)-20);v.play().catch(function(){});});
+ v.addEventListener('timeupdate',function(){
+  if(v.duration)bar.style.width=Math.min(100,Math.max(0,(v.currentTime-(v.duration-20))/20*100))+'%';});
+ v.addEventListener('ended',toCongrats);
+ m.querySelector('.fw-finale-skip').onclick=function(e){e.stopPropagation();toCongrats();};
+ setTimeout(function(){if(!done&&(v.paused||!v.duration))toCongrats();},24000);}
+function addReplay(shell,lv){
+ var pane=shell.querySelector('.pane.standard');if(!pane||pane.querySelector('.fw-replay'))return;
+ pane.style.position='relative';
+ var b=el('button','fw-replay','↺ 再看一遍');
+ b.onclick=function(){var img=pane.querySelector('img');
+  if(img){img.classList.remove('fw-replay-pulse');void img.offsetWidth;
+   img.classList.add('fw-replay-pulse');
+   if(lv==='L1'&&A.princess){var src=A.princess;img.src='';requestAnimationFrame(function(){img.src=src;});}}
+  speak(lv==='L1'?'再看一遍，小脚并并拢，后背立直':'再看一遍，双手插腰，肘尖朝旁边');};
+ pane.appendChild(b);}
+function addPuzzleGuide(shell){
+ var wrap=shell.querySelector('.puzzle-wrap');if(!wrap||wrap.querySelector('.fw-guide'))return;
+ wrap.style.position='relative';
+ var g=el('div','fw-guide','<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M92 20 C70 4,34 36,10 20" fill="none"/></svg><span class="fw-guide-hand">👆</span><span class="fw-guide-txt">把右边碎片拖到左边框里</span>');
+ wrap.appendChild(g);
+ setTimeout(function(){g.classList.add('out');setTimeout(function(){g.remove();},600);},5200);
+ wrap.addEventListener('pointerdown',function(){g.remove();},{once:true});}
+function addRestartPrev(){
+ var ctl=document.querySelector('.vs-controls');if(!ctl||ctl.querySelector('.fw-prev'))return;
+ var b=el('button','fw-prev','<span>↺</span><i>✦</i>');
+ b.title='重新开始上一关';b.setAttribute('aria-label','重新开始上一关');
+ b.onclick=function(){var v=document.querySelector('.vs-video');if(!v)return;
+  var times=[28,42,55],names=['L1','L2','L3'],idx=0;
+  times.forEach(function(t,i){if(v.currentTime>=t-1)idx=i;});
+  if(lastLevel)idx=Math.max(0,names.indexOf(lastLevel));
+  var lv=names[idx];
+  delete seenLevels[lv];delete claimed[lv];
+  frags=idx;renderBadge();
+  fragBar.querySelectorAll('.fw-frag').forEach(function(f,i){f.classList.toggle('got',i<frags);});
+  v.currentTime=Math.max(0,times[idx]-1.6);v.play().catch(function(){});cloud();};
+ ctl.appendChild(b);}
+function transformSettle(settle){
+ if(settle.dataset.fw20)return;settle.dataset.fw20='1';
+ var img=settle.querySelector('.settle-crystal');if(img&&A.bigstar)img.src=A.bigstar;
+ var grid=settle.querySelector('.ledger-grid');
+ if(grid){var d=el('div','fw-settle-frags',
+   '<i class="fw-frag got"></i><i class="fw-frag got"></i><i class="fw-frag got"></i>'+
+   '<strong>关卡灵石碎片 × 3</strong>');
+  grid.replaceWith(d);}
+ settle.querySelectorAll('.pass-msg').forEach(function(n){n.remove();});}
+
 var prevShell=null;
 function fixPieces(){document.querySelectorAll('.tray-piece').forEach(function(img){
   var apply=function(){if(img.naturalWidth&&img.naturalHeight)
    img.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;};
   if(img.complete)apply();else img.addEventListener('load',apply,{once:true});});}
 function tick(){
- addIntro();renderBadge();fixPieces();
+ addIntro();renderBadge();fixPieces();addRestartPrev();
  var shell=document.querySelector('.overlay .shell:not(.settle)');
  var settle=document.querySelector('.shell.settle');
  if(shell&&shell!==prevShell){var lv=levelName(shell);
   if(lv&&!seenLevels[lv]){seenLevels[lv]=1;lastLevel=lv;xingbao();}
   var pane=shell.querySelector('.pane.camera');if(pane)enhanceRec(pane);
   if(lv==='L1')alignL1(shell);
+  if(lv==='L1'||lv==='L3'){shell.classList.add('fw-pose');addReplay(shell,lv);}
+  if(lv==='L2'){shell.classList.add('fw-puzzle');
+   var tip=shell.querySelector('.tip'),head=shell.querySelector('.shell-head');
+   if(tip&&head&&tip.parentNode!==head){tip.classList.add('fw-puzzle-tip');head.appendChild(tip);}
+   addPuzzleGuide(shell);}
  }
  if(shell&&levelName(shell)==='L1')alignL1(shell);
- if(prevShell&&!shell){var lv2=levelName(prevShell);
-  /* 碎片只在真正完成时发：出现过关提示，或录制/上传后点「继续观看」；提前关掉不发 */
-  var done=prevShell.querySelector('.pass-msg')||prevShell.querySelector('[data-fw-done="1"]');
-  if(lv2&&seenLevels[lv2]===1&&done){seenLevels[lv2]=2;gainFrag();}}
+ if(shell){var lv3=levelName(shell);
+  if(lv3&&shell.querySelector('.pass-msg')&&!claimed[lv3]&&!shell.dataset.fwClaim){
+   shell.dataset.fwClaim='1';
+   showClaim(lv3,function(){if(lv3==='L3')finishLevel(shell,lv3);});}}
  prevShell=shell;
  if(settle){ /* 结算文案：自动发放，不再老师审核 */
   settle.querySelectorAll('*').forEach(function(n){
    if(n.children.length===0&&/待老师审核后发放|等老师看过后亮起来/.test(n.textContent))
     n.textContent='星愿大星石已自动发放 ✦';});
+  transformSettle(settle);
   if(frags>=3)starShow();
  }
 }
@@ -350,7 +446,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=19&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=20&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
