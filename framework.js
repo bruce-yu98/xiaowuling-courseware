@@ -64,7 +64,7 @@ function enhanceRec(pane){
  function showPreview(src,isVideo){if(preview)preview.remove();
   preview=document.createElement(isVideo?'video':'img');preview.src=src;
   if(isVideo){preview.controls=true;preview.playsInline=true;}
-  preview.style.cssText='width:100%;max-height:38dvh;border-radius:14px;background:#221638;object-fit:contain';
+  preview.style.cssText='flex:1 1 auto;min-height:0;width:100%;border-radius:16px;background:#221638;object-fit:contain';
   pane.insertBefore(preview,bar);}
  function stopStream(){if(stream){stream.getTracks().forEach(function(t){t.stop();});stream=null;}}
  async function openCam(){stopStream();
@@ -117,11 +117,23 @@ function levelName(shell){var t=shell.textContent;
  if(/公主坐跟练/.test(t))return'L1';if(/拼图/.test(t))return'L2';
  if(/插腰/.test(t))return'L3';return null;}
 /* v14 L1 环绕GIF + 标准线按新人物比例对齐（肩52% 膝78% 中线50%，坐标系=图片本身） */
+/* v23 环绕GIF只转一圈(5s)停在正面静态帧, 点再看一遍才再转 */
+function startOrbit(pane){var img=pane&&pane.querySelector('img');if(!img||!A.princess)return;
+ img.alt='小舞灵公主坐示范';
+ img.classList.remove('fw-princess-static');img.classList.add('fw-princess-gif');
+ clearTimeout(pane._fwOrbitT);
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){
+  pane.dataset.fwOrbit='stopped';if(A.princessStatic)img.src=A.princessStatic;return;}
+ pane.dataset.fwOrbit='playing';
+ var src=A.princess;
+ if(img.src===src){img.src='';requestAnimationFrame(function(){img.src=src;});}
+ else img.src=src;
+ pane._fwOrbitT=setTimeout(function(){if(!pane.isConnected)return;
+  pane.dataset.fwOrbit='stopped';
+  if(A.princessStatic)img.src=A.princessStatic;},5200);}
 function alignL1(shell){var pane=shell.querySelector('.pane.standard');if(!pane)return;
  var std=pane.querySelector('img'),svg=pane.querySelector('svg.reflines');if(!std)return;
- if(A.princess&&std.src!==A.princess){std.src=A.princess;std.alt='小舞灵公主坐示范';
-  std.classList.remove('fw-princess-static');std.classList.add('fw-princess-gif');
-  std.addEventListener('load',function(){alignL1(shell);},{once:true});}
+ if(!pane.dataset.fwOrbit)startOrbit(pane);
  if(!svg)return;
  var lines=svg.querySelectorAll('line'),dots=svg.querySelectorAll('circle');
  var coords=[[26,52,74,52],[50,52,50,78],[33,78,67,78]];
@@ -151,7 +163,7 @@ function holdVideo(){var iv=setInterval(function(){var v=document.querySelector(
 function showClaim(lv,onDone){
  if(document.querySelector('.fw-claim'))return;
  var release=holdVideo();
- var m=el('div','fw-claim','<div class="fw-claim-dust"></div><div class="fw-claim-card">'+
+ var m=el('div','fw-claim','<div class="fw-claim-stream left"></div><div class="fw-claim-stream right"></div><div class="fw-claim-dust"></div><div class="fw-claim-card">'+
   '<div class="fw-meteor"><span class="fw-meteor-trail"></span><img alt="晶石碎片"></div>'+
   '<div class="fw-claim-txt">获得一枚晶石碎片</div>'+
   '<button class="fw-claim-btn">'+(lv==='L2'?'✦ 领取晶石碎片 · 继续闯关':'✦ 领取晶石碎片')+'</button></div>');
@@ -164,6 +176,18 @@ function showClaim(lv,onDone){
   sp.style.width=sp.style.height=sz+'px';sp.style.fontSize=sz+'px';
   sp.style.animationDelay=(Math.random()*1.8)+'s';
   sp.style.animationDuration=(1.4+Math.random()*1.8)+'s';dust.appendChild(sp);}
+ /* v23 两边星光流伴随流星一起进入 */
+ ['left','right'].forEach(function(side){
+  var box=m.querySelector('.fw-claim-stream.'+side);
+  for(var j=0;j<30;j++){var st=el('span','fw-stream-star',j%3?'✦':'★');
+   st.style.top=(8+Math.random()*84)+'%';
+   st.style[side]=(Math.random()*16)+'%';
+   st.style.fontSize=(9+Math.random()*24)+'px';
+   st.style.color=['#ffe9a8','#ffb7d9','#c9a8ff','#fff6d8'][j%4];
+   st.style.setProperty('--ty',((Math.random()*36)-18)+'vh');
+   st.style.animationDelay=(Math.random()*.85)+'s';
+   st.style.animationDuration=(1.5+Math.random()*1.1)+'s';
+   box.appendChild(st);}});
  document.body.appendChild(m);beep(1318,0,.4);beep(1760,.14,.5);
  m.querySelector('button').onclick=function(){m.remove();release();
   if(lv&&!claimed[lv]){claimed[lv]=1;gainFrag();}
@@ -205,18 +229,18 @@ function addReplay(shell,lv){
  pane.style.position='relative';
  var b=el('button','fw-replay','↺ 再看一遍');
  b.onclick=function(){var img=pane.querySelector('img');
-  if(img){img.classList.remove('fw-replay-pulse');void img.offsetWidth;
-   img.classList.add('fw-replay-pulse');
-   if(lv==='L1'&&A.princess){var src=A.princess;img.src='';requestAnimationFrame(function(){img.src=src;});}}
+  if(lv==='L1'){startOrbit(pane);}
+  else if(img){img.classList.remove('fw-replay-pulse');void img.offsetWidth;
+   img.classList.add('fw-replay-pulse');}
   speak(lv==='L1'?'再看一遍，小脚并并拢，后背立直':'再看一遍，双手插腰，肘尖朝旁边');};
  pane.appendChild(b);}
 function addPuzzleGuide(shell){
  var wrap=shell.querySelector('.puzzle-wrap');if(!wrap||wrap.querySelector('.fw-guide'))return;
  wrap.style.position='relative';
- var g=el('div','fw-guide','<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M92 20 C70 4,34 36,10 20" fill="none"/></svg><span class="fw-guide-star"><i class="fw-guide-trail"></i><img alt="星宝"></span><span class="fw-guide-txt">跟着星宝，把右边碎片拖到左边框里</span>');
- var gi=g.querySelector('img');if(gi&&A.xingbao)gi.src=A.xingbao;
+ var g=el('div','fw-guide','<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M96 20 C82 2,64 38,48 20 C34 4,18 34,4 20" fill="none"/></svg><span class="fw-guide-star"><i class="fw-guide-trail"></i><img alt="小星星"></span><span class="fw-guide-txt">跟着小星星，把右边碎片拖到左边框里</span>');
+ var gi=g.querySelector('img');if(gi&&A.bigstar)gi.src=A.bigstar;
  wrap.appendChild(g);
- setTimeout(function(){g.classList.add('out');setTimeout(function(){g.remove();},600);},5200);
+ setTimeout(function(){g.classList.add('out');setTimeout(function(){g.remove();},600);},9000);
  wrap.addEventListener('pointerdown',function(){g.remove();},{once:true});}
 function addRestartPrev(){
  var ctl=document.querySelector('.vs-controls');if(!ctl||ctl.querySelector('.fw-prev'))return;
@@ -261,6 +285,11 @@ function tick(){
    if(tip&&head&&tip.parentNode!==head){tip.classList.add('fw-puzzle-tip');head.appendChild(tip);}
    addPuzzleGuide(shell);}
  }
+ if(shell&&levelName(shell)==='L2'){ /* v23 tip被Vue重建时归位标题下; 过关文案不显示 */
+  var tip2=shell.querySelector('.tip'),head2=shell.querySelector('.shell-head');
+  if(tip2){if(/太棒啦/.test(tip2.textContent))tip2.style.display='none';
+   else{tip2.style.display='';
+    if(head2&&tip2.parentNode!==head2){tip2.classList.add('fw-puzzle-tip');head2.appendChild(tip2);}}}}
  if(shell&&levelName(shell)==='L1')alignL1(shell);
  if(shell){var lv3=levelName(shell);
   if(lv3&&shell.querySelector('.pass-msg')&&!claimed[lv3]&&!shell.dataset.fwClaim){
@@ -472,7 +501,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=22&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=23&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);

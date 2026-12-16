@@ -283,3 +283,42 @@
 .fw-guide-star:after{right:16px;bottom:-6px;font-size:15px;animation-delay:.4s}
 @media(max-width:640px){.fw-guide-star{width:64px;height:64px}.fw-meteor img{width:min(56vmin,260px)}}
 @media (prefers-reduced-motion:reduce){.fw-meteor img,.fw-meteor-trail,.fw-dust,.fw-guide-star,.fw-guide-star img{animation:none}.fw-dust{opacity:.7}}
+
+/* ===== v23: 录制窗放大/再看一遍小同行/领取两边星光流/拼图小星星弯曲虚线/去右上文案/标题艺术字 ===== */
+/* 1 录制窗口放大占满右侧 */
+.fw-pose .split{grid-template-columns:38% 62%}
+.overlay .shell .pane.camera{justify-content:flex-start;padding:10px;gap:8px;overflow:hidden}
+.overlay .shell .pane.camera>video,.overlay .shell .pane.camera>img{flex:1 1 auto;min-height:0;width:100%;height:auto;max-height:none;object-fit:contain;border-radius:16px}
+.overlay .shell .pane.camera .fw-rec{margin-top:0;padding-top:2px;flex:0 0 auto}
+@media (max-width:640px){
+ .overlay .shell .split{grid-template-columns:1fr;grid-template-rows:1fr 1.35fr}
+ .overlay .shell .pane.camera>video,.overlay .shell .pane.camera>img{max-height:none}
+}
+@media (max-height:500px) and (orientation:landscape){.fw-pose .split{grid-template-columns:36% 64%}}
+/* 2 再看一遍小一点, 与左下小舞灵示范标签同行对齐(标签 left10 bottom8 13px) */
+.fw-replay{left:104px;bottom:8px;min-height:0;height:26px;padding:1px 12px;font-size:13px;line-height:22px;border-width:1px;box-shadow:0 4px 12px rgba(90,60,140,.28)}
+@media (max-width:640px){.fw-replay{left:104px;bottom:8px;padding:1px 12px;font-size:13px}}
+/* 4 领取: 两边星光闪闪伴随流星进入 */
+.fw-claim-stream{position:absolute;top:0;bottom:0;width:52%;pointer-events:none;overflow:visible;z-index:1}
+.fw-claim-stream.left{left:0}.fw-claim-stream.right{right:0}
+.fw-stream-star{position:absolute;line-height:1;opacity:0;text-shadow:0 0 10px currentColor,0 0 26px rgba(255,190,230,.85);animation:fwStreamIn 1.9s ease-out both}
+.fw-claim-stream.left .fw-stream-star{animation-name:fwStreamL}
+.fw-claim-stream.right .fw-stream-star{animation-name:fwStreamR}
+@keyframes fwStreamL{0%{opacity:0;transform:translate(-4vw,0) scale(.35) rotate(0)}22%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(36vw,var(--ty,0)) scale(1.15) rotate(170deg)}}
+@keyframes fwStreamR{0%{opacity:0;transform:translate(4vw,0) scale(.35) rotate(0)}22%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translate(-36vw,var(--ty,0)) scale(1.15) rotate(-170deg)}}
+.fw-claim-card{z-index:2}
+/* 5 拼图引导: 可爱小星星沿弯曲虚线右→左飞 */
+.fw-guide svg{left:6%;top:26%;width:88%;height:120px}
+.fw-guide path{stroke-width:2.6;stroke-dasharray:1 7;stroke-linecap:round}
+.fw-guide-star{top:30%;width:58px;height:58px;animation:fwGuideStar 2.9s ease-in-out infinite}
+.fw-guide-star img{filter:drop-shadow(0 0 14px rgba(255,214,130,.95)) drop-shadow(0 6px 14px rgba(120,80,180,.4))}
+@keyframes fwGuideStar{0%{left:80%;top:38%;opacity:0;transform:scale(.7) rotate(-14deg)}12%{opacity:1}30%{left:63%;top:24%;transform:scale(1) rotate(8deg)}52%{left:45%;top:40%;transform:scale(1.08) rotate(-8deg)}74%{left:28%;top:25%;transform:scale(1) rotate(10deg)}90%{left:14%;top:38%;opacity:1;transform:scale(1.12) rotate(0)}100%{left:10%;top:38%;opacity:0;transform:scale(.8)}}
+.fw-guide-trail{left:auto;right:72%;top:38%;width:86px;height:14px;background:linear-gradient(270deg,rgba(255,240,190,.95),rgba(255,180,225,.5) 45%,transparent)}
+@media(max-width:640px){.fw-guide-star{width:46px;height:46px}.fw-guide svg{top:20%;height:90px}}
+/* 6 拼图页右上角/过关文案去掉 */
+.fw-puzzle .pass-msg{display:none!important}
+/* 7 首页标题艺术字(紫色保持, 更深紫流光+楷体笔画感) */
+.hero-title{position:relative;font-family:"STKaiti SC","STKaiti","KaiTi","楷体","PingFang SC","Microsoft YaHei",sans-serif;font-weight:900;letter-spacing:.1em;background:linear-gradient(100deg,#4c1d95,#6d28d9 26%,#9333ea 46%,#d8b4fe 54%,#7c3aed 66%,#4c1d95 92%);background-size:220% 100%;filter:drop-shadow(0 0 9px rgba(255,255,255,.9)) drop-shadow(0 0 16px rgba(147,51,234,.55)) drop-shadow(0 7px 20px rgba(76,29,149,.45))}
+.hero-title:before,.hero-title:after{content:'✦';position:absolute;top:-.32em;font-size:.34em;color:#e9b949;-webkit-text-fill-color:#e9b949;text-shadow:0 0 12px rgba(255,205,90,.95);animation:fwTwinkle 1.5s ease-in-out infinite alternate}
+.hero-title:before{left:-.55em}.hero-title:after{right:-.55em;animation-delay:.7s}
+@media (prefers-reduced-motion:reduce){.fw-stream-star,.fw-guide-star{animation:none}.fw-stream-star{opacity:.8}.hero-title:before,.hero-title:after{animation:none}}
