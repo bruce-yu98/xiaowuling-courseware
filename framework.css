@@ -328,5 +328,5 @@
 .fw-rec button{min-width:132px;justify-content:center}
 @media (max-width:640px){.fw-rec button{min-width:118px}}
 
-/* ===== v26: L1 有背景环绕GIF, 浅色影棚底作圆角卡片 ===== */
+/* ===== v26/v27: L1/L3 有背景环绕GIF, 浅色影棚底作圆角卡片 ===== */
 .overlay .shell .pane.standard img.fw-princess-gif,.overlay .shell .pane.standard img.fw-princess-static{border-radius:18px}
