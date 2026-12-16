@@ -125,3 +125,7 @@
  .overlay .shell .puzzle-board{width:min(100%,calc((92dvh - 140px)*.738))}
  .overlay .shell .tray-piece{height:26dvh}
 }
+
+/* ===== v14: L1 环绕GIF（原图直用）+ 标准线贴合图片区域 ===== */
+.fw-princess-gif{animation:none}
+.overlay .shell .pane.standard svg.reflines{position:absolute;pointer-events:none}

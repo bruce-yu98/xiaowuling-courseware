@@ -101,6 +101,31 @@ function enhanceRec(pane){
 function levelName(shell){var t=shell.textContent;
  if(/公主坐跟练/.test(t))return'L1';if(/拼图/.test(t))return'L2';
  if(/插腰/.test(t))return'L3';return null;}
+/* v14 L1 环绕GIF + 标准线按新人物比例对齐（肩52% 膝78% 中线50%，坐标系=图片本身） */
+function alignL1(shell){var pane=shell.querySelector('.pane.standard');if(!pane)return;
+ var std=pane.querySelector('img'),svg=pane.querySelector('svg.reflines');if(!std)return;
+ if(A.princess&&std.src!==A.princess){std.src=A.princess;std.alt='小舞灵公主坐示范';
+  std.classList.remove('fw-princess-static');std.classList.add('fw-princess-gif');
+  std.addEventListener('load',function(){alignL1(shell);},{once:true});}
+ if(!svg)return;
+ var lines=svg.querySelectorAll('line'),dots=svg.querySelectorAll('circle');
+ var coords=[[26,52,74,52],[50,52,50,78],[33,78,67,78]];
+ lines.forEach(function(l,i){if(coords[i]){l.setAttribute('x1',coords[i][0]);l.setAttribute('y1',coords[i][1]);
+  l.setAttribute('x2',coords[i][2]);l.setAttribute('y2',coords[i][3]);}});
+ dots.forEach(function(c,i){c.setAttribute('cx',50);c.setAttribute('cy',i===0?52:78);});
+ /* svg 精确覆盖 object-fit:contain 后的实际图片区域，随容器缩放比例一致 */
+ var iw=std.naturalWidth||440,ih=std.naturalHeight||588;
+ var pr=pane.getBoundingClientRect(),ir=std.getBoundingClientRect();
+ if(!pr.width||!ir.width)return;
+ var scale=Math.min(ir.width/iw,ir.height/ih),w=iw*scale,h=ih*scale;
+ var L=ir.left-pr.left+(ir.width-w)/2,T=ir.top-pr.top+(ir.height-h)/2;
+ if(Math.abs(parseFloat(svg.style.left||0)-L)>.5||Math.abs(parseFloat(svg.style.top||0)-T)>.5||
+    Math.abs(parseFloat(svg.style.width||0)-w)>.5||Math.abs(parseFloat(svg.style.height||0)-h)>.5){
+  svg.style.left=L+'px';svg.style.top=T+'px';svg.style.width=w+'px';svg.style.height=h+'px';
+  svg.style.right='auto';svg.style.bottom='auto';}}
+window.addEventListener('resize',function(){
+ var shell=document.querySelector('.overlay .shell:not(.settle)');
+ if(shell&&levelName(shell)==='L1')alignL1(shell);});
 var prevShell=null;
 function fixPieces(){document.querySelectorAll('.tray-piece').forEach(function(img){
   var apply=function(){if(img.naturalWidth&&img.naturalHeight)
@@ -113,10 +138,9 @@ function tick(){
  if(shell&&shell!==prevShell){var lv=levelName(shell);
   if(lv&&!seenLevels[lv]){seenLevels[lv]=1;lastLevel=lv;xingbao();}
   var pane=shell.querySelector('.pane.camera');if(pane)enhanceRec(pane);
-  if(lv==='L1'){var std=shell.querySelector('.pane.standard img');
-   if(std&&A.princess&&std.src!==A.princess){std.src=A.princess;std.alt='小舞灵公主坐示范';
-    std.classList.add('fw-princess-static');}}
+  if(lv==='L1')alignL1(shell);
  }
+ if(shell&&levelName(shell)==='L1')alignL1(shell);
  if(prevShell&&!shell){var lv2=levelName(prevShell);
   /* 碎片只在真正完成时发：出现过关提示，或录制/上传后点「继续观看」；提前关掉不发 */
   var done=prevShell.querySelector('.pass-msg')||prevShell.querySelector('[data-fw-done="1"]');
