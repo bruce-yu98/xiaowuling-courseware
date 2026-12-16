@@ -322,3 +322,8 @@
 .hero-title:before,.hero-title:after{content:'✦';position:absolute;top:-.32em;font-size:.34em;color:#e9b949;-webkit-text-fill-color:#e9b949;text-shadow:0 0 12px rgba(255,205,90,.95);animation:fwTwinkle 1.5s ease-in-out infinite alternate}
 .hero-title:before{left:-.55em}.hero-title:after{right:-.55em;animation-delay:.7s}
 @media (prefers-reduced-motion:reduce){.fw-stream-star,.fw-guide-star{animation:none}.fw-stream-star{opacity:.8}.hero-title:before,.hero-title:after{animation:none}}
+
+/* ===== v25: 星宝高清图 + L1/L3 开始录制/本地上传按键居中下移(拍摄框下方) ===== */
+.overlay .shell .pane.camera .fw-rec{margin-top:auto;padding-top:14px;padding-bottom:6px;justify-content:center;align-items:center;align-self:center;width:100%;text-align:center}
+.fw-rec button{min-width:132px;justify-content:center}
+@media (max-width:640px){.fw-rec button{min-width:118px}}

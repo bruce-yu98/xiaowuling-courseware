@@ -5,7 +5,24 @@ var A=window.__FW_ASSETS||{};
 var frags=0, seenLevels={}, starShown=false, lastLevel=null;
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function beep(f,t,d){try{var C=window.__fwAC||(window.__fwAC=new (window.AudioContext||window.webkitAudioContext)());var o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.18,C.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+t+d);o.connect(g).connect(C.destination);o.start(C.currentTime+t);o.stop(C.currentTime+t+d+.05);}catch(e){}}
-function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=.95;u.pitch=1.25;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+/* v25 可爱儿童配音: 优先儿童/高音调中文女声, 无合适声音 pitch1.45 模拟儿童感 */
+var __fwVoice=null,__fwVoiceChild=false;
+function pickChildVoice(){try{var vs=speechSynthesis.getVoices()||[];if(!vs.length)return;
+ var best=null,bestScore=-1,bestChild=false;
+ vs.forEach(function(v){var name=(v.name||'')+' '+(v.lang||'');var score=0,child=false;
+  if(/^zh/i.test(v.lang||''))score+=40; else if(/Chinese|中文|普通话/i.test(name))score+=35; else return;
+  if(/child|kid|children|儿童|童声|小朋友|宝宝/i.test(name)){score+=60;child=true;}
+  if(/Xiaoxiao|晓晓|Xiaoyi|晓伊|Tingting|婷婷|Meijia|美佳|Yaoyao|瑶瑶|Huihui|慧慧|Lili|丽丽|female|woman|女/i.test(name))score+=30;
+  if(/Yunxi|云希|Yunjian|云健|Kangkang|康康|male|man|男/i.test(name))score-=35;
+  if(v.default)score+=2;
+  if(score>bestScore){bestScore=score;best=v;bestChild=child;}});
+ if(best){__fwVoice=best;__fwVoiceChild=bestChild;}}catch(e){}}
+try{pickChildVoice();if(speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',pickChildVoice);}catch(e){}
+function speak(t){try{if(!__fwVoice)pickChildVoice();
+ var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';
+ if(__fwVoice)u.voice=__fwVoice;
+ u.pitch=__fwVoiceChild?1.3:1.45;u.rate=1.05;u.volume=1;
+ speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 /* 1) 云雾消散过渡 */
 function cloud(){var c=el('div','fw-cloud','<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>');document.body.appendChild(c);requestAnimationFrame(function(){c.classList.add('go');});setTimeout(function(){c.remove();},3400);}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&/开始冒险/.test(b.textContent))cloud();},true);
@@ -501,7 +518,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=24&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=25&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
