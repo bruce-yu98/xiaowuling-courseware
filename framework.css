@@ -327,3 +327,6 @@
 .overlay .shell .pane.camera .fw-rec{margin-top:auto;padding-top:14px;padding-bottom:6px;justify-content:center;align-items:center;align-self:center;width:100%;text-align:center}
 .fw-rec button{min-width:132px;justify-content:center}
 @media (max-width:640px){.fw-rec button{min-width:118px}}
+
+/* ===== v26: L1 有背景环绕GIF, 浅色影棚底作圆角卡片 ===== */
+.overlay .shell .pane.standard img.fw-princess-gif,.overlay .shell .pane.standard img.fw-princess-static{border-radius:18px}

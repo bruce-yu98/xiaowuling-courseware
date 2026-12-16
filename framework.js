@@ -133,7 +133,7 @@ function enhanceRec(pane){
 function levelName(shell){var t=shell.textContent;
  if(/公主坐跟练/.test(t))return'L1';if(/拼图/.test(t))return'L2';
  if(/插腰/.test(t))return'L3';return null;}
-/* v14 L1 环绕GIF + 标准线按新人物比例对齐（肩52% 膝78% 中线50%，坐标系=图片本身） */
+/* v26 L1 有背景环绕GIF(340x453) + 标准线按新图比例对齐（肩51.5% 膝78% 中线50%，坐标系=图片本身） */
 /* v23 环绕GIF只转一圈(5s)停在正面静态帧, 点再看一遍才再转 */
 function startOrbit(pane){var img=pane&&pane.querySelector('img');if(!img||!A.princess)return;
  img.alt='小舞灵公主坐示范';
@@ -153,12 +153,12 @@ function alignL1(shell){var pane=shell.querySelector('.pane.standard');if(!pane)
  if(!pane.dataset.fwOrbit)startOrbit(pane);
  if(!svg)return;
  var lines=svg.querySelectorAll('line'),dots=svg.querySelectorAll('circle');
- var coords=[[26,52,74,52],[50,52,50,78],[33,78,67,78]];
+ var coords=[[32,51.5,68,51.5],[50,51.5,50,78],[38,78,62,78]];
  lines.forEach(function(l,i){if(coords[i]){l.setAttribute('x1',coords[i][0]);l.setAttribute('y1',coords[i][1]);
   l.setAttribute('x2',coords[i][2]);l.setAttribute('y2',coords[i][3]);}});
- dots.forEach(function(c,i){c.setAttribute('cx',50);c.setAttribute('cy',i===0?52:78);});
+ dots.forEach(function(c,i){c.setAttribute('cx',50);c.setAttribute('cy',i===0?51.5:78);});
  /* svg 精确覆盖 object-fit:contain 后的实际图片区域，随容器缩放比例一致 */
- var iw=std.naturalWidth||440,ih=std.naturalHeight||588;
+ var iw=std.naturalWidth||340,ih=std.naturalHeight||453;
  var pr=pane.getBoundingClientRect(),ir=std.getBoundingClientRect();
  if(!pr.width||!ir.width)return;
  var scale=Math.min(ir.width/iw,ir.height/ih),w=iw*scale,h=ih*scale;
@@ -518,7 +518,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=25&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=26&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
