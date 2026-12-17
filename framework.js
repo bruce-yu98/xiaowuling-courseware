@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 window.__FW_ASSETS=window.__FW_ASSETS||{}; var A=window.__FW_ASSETS;
-/* v31: 图片同步加载真图; 视频/关卡素材后台预载, 开始冒险前确保就绪; repair仅兜底 */
+/* v32: 素材同步加载已就绪, 无门控; 防重复开始(双击/程序化重点击建多个Player竞态) */
 (function(){
   function repairImgs(){
     if(!window.__XLW_IMG) return;
@@ -13,20 +13,15 @@ window.__FW_ASSETS=window.__FW_ASSETS||{}; var A=window.__FW_ASSETS;
   }
   window.__xlwRepairImgs=repairImgs;
   setInterval(repairImgs,400);
-  var gating=false;
+  var lastStart=0;
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('button');
-    if(!b||!/开始冒险/.test(b.textContent)||gating) return;
-    if(window.__XLW_VID_URL && window.__xlwReady) return; /* 已就绪, 正常开始 */
-    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    gating=true;
-    var old=b.textContent; b.textContent='✦ 正在准备星愿岛…'; b.disabled=true;
-    Promise.resolve(window.__xlwLoadAll&&window.__xlwLoadAll()).then(function(){
-      repairImgs(); b.textContent=old; b.disabled=false; gating=false; b.click();
-    }).catch(function(){
-      b.textContent=old; b.disabled=false; gating=false;
-      alert('素材没加载出来，检查网络后再点开始冒险哦');
-    });
+    if(!b||!/开始冒险/.test(b.textContent)) return;
+    var now=Date.now();
+    if(document.querySelector('.video-stage')||now-lastStart<1200){
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return;
+    }
+    lastStart=now;
   },true);
 })();
 
@@ -597,7 +592,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=31&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=32&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
