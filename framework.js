@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 window.__FW_ASSETS=window.__FW_ASSETS||{}; var A=window.__FW_ASSETS;
-/* v30 加载瘦身: 素材按需动态加载, 首屏只下封面+代码; 开始冒险前确保视频/关卡素材就绪 */
+/* v31: 图片同步加载真图; 视频/关卡素材后台预载, 开始冒险前确保就绪; repair仅兜底 */
 (function(){
   function repairImgs(){
     if(!window.__XLW_IMG) return;
@@ -597,7 +597,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=30&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=31&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
