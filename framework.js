@@ -1,7 +1,35 @@
 /* 星愿岛框架层 v7（叠加层，不改课件闭环逻辑） */
 (function(){
 'use strict';
-var A=window.__FW_ASSETS||{};
+window.__FW_ASSETS=window.__FW_ASSETS||{}; var A=window.__FW_ASSETS;
+/* v30 加载瘦身: 素材按需动态加载, 首屏只下封面+代码; 开始冒险前确保视频/关卡素材就绪 */
+(function(){
+  function repairImgs(){
+    if(!window.__XLW_IMG) return;
+    document.querySelectorAll('img[src^="xlw-img-"]').forEach(function(im){
+      var n=im.getAttribute('src').slice(8), real=window.__XLW_IMG[n];
+      if(real) im.src=real;
+    });
+  }
+  window.__xlwRepairImgs=repairImgs;
+  setInterval(repairImgs,400);
+  var gating=false;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button');
+    if(!b||!/开始冒险/.test(b.textContent)||gating) return;
+    if(window.__XLW_VID_URL && window.__xlwReady) return; /* 已就绪, 正常开始 */
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    gating=true;
+    var old=b.textContent; b.textContent='✦ 正在准备星愿岛…'; b.disabled=true;
+    Promise.resolve(window.__xlwLoadAll&&window.__xlwLoadAll()).then(function(){
+      repairImgs(); b.textContent=old; b.disabled=false; gating=false; b.click();
+    }).catch(function(){
+      b.textContent=old; b.disabled=false; gating=false;
+      alert('素材没加载出来，检查网络后再点开始冒险哦');
+    });
+  },true);
+})();
+
 var frags=0, seenLevels={}, starShown=false, lastLevel=null;
 function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
 function beep(f,t,d){try{var C=window.__fwAC||(window.__fwAC=new (window.AudioContext||window.webkitAudioContext)());var o=C.createOscillator(),g=C.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.18,C.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,C.currentTime+t+d);o.connect(g).connect(C.destination);o.start(C.currentTime+t);o.stop(C.currentTime+t+d+.05);}catch(e){}}
@@ -141,7 +169,7 @@ var ORBITS={
   coords:[[32,51.5,68,51.5],[50,51.5,50,78],[38,78,62,78]],dots:[[50,51.5],[50,78]]},
  L3:{gif:'waist',still:'waistStatic',alt:'小舞灵插腰手位示范',iw:420,ih:560,
   coords:[[32,52,68,52],[50,52,50,61.5],[23,61.5,72,61.5]],dots:[[50,52],[50,61.5]]}};
-/* v29 根因修复: 不再改 Vue 绑定的 img.src(Vue重渲染/元素替换会还原旧静态图且dataset残留不再重试,
+/* v30 根因修复: 不再改 Vue 绑定的 img.src(Vue重渲染/元素替换会还原旧静态图且dataset残留不再重试,
    表现为L3旧大图+新参考线压脸)。改为框架自有覆盖图层, 每tick自检缺失/被还原即恢复。 */
 function ensureOrbitImg(pane,cfg){
  var img=pane.querySelector('img.fw-orbit-img');
@@ -569,7 +597,7 @@ panel.querySelector('[data-a=exit]').onclick=function(){
   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params:'')+location.hash);}catch(e){}};
 function feedbackText(){
  var lines=['小舞灵课件修改反馈（标注模式，共 '+marks.length+' 处）',
-  '页面：'+location.origin+location.pathname+'?v=29&mark=1',
+  '页面：'+location.origin+location.pathname+'?v=30&mark=1',
   '屏幕：'+innerWidth+'×'+innerHeight,''];
  marks.forEach(function(m){
   lines.push(m.no+'. ['+m.state+'] '+m.text);
