@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星愿岛大冒险 · 唤醒岛</title>
+<meta name="description" content="和小舞灵、灵宝一起走进唤醒岛，在两集互动舞蹈故事中点亮六块星石碎片。">
+<meta name="theme-color" content="#f6dfc6">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="media/star.webp">
+<link rel="apple-touch-icon" href="media/star.webp">
+<link rel="preload" href="media/S3.webp" as="image" fetchpriority="high">
+<link rel="preload" href="media/astravow-isle-title.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="isle.css?v=8797e7279f75">
+<link rel="preload" href="media/creek-dancer.webp" as="image">
+<link rel="preload" href="media/lingbao-views.webp" as="image">
+<style>
+#firstLight{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;background:#f3decb url('media/S3.webp') center / cover;font:700 16px/1.6 "Microsoft Yahei",sans-serif;color:#6f3929;text-shadow:0 1px 5px white}
+#firstLight img{width:min(72vw,52vh);height:auto;display:block}
+#firstLight span{background:#fff6e3ef;padding:.3em 1em;border-radius:2em}
+#firstLight a{display:block;background:#fff6e3;color:#713d2c;padding:8px 20px;border-radius:26px}
+</style>
+</head>
+<body>
+<main id="app"><div id="firstLight" role="status"><img src="media/astravow-isle-title.webp" alt="星愿岛大冒险"><span>正在点亮星愿岛…</span><noscript>请用手机浏览器打开并启用 JavaScript。</noscript></div></main>
+<div id="quest" hidden></div>
+<script>window.courseOptions=Object.freeze({"sunsetMap":true,"coverIdentity":true,"islandJourney":true,"learningSync":true,"yuanqiVoice":true,"creekDancer":true,"hdCreekBird":true,"pulseEntry":true,"starCover":true,"raisedBar":true,"evenPuzzle":true,"cinematicEntry":true,"frogPractice":true,"simplePause":true,"filmPause":true,"taskPause":true,"levelSelect":false,"confirmHome":true,"autoCamera":true,"reviewHint":false,"mapBag":false,"puzzleOriginal":false,"equalCollection":true,"equalShards":true,"coverRestart":false,"requireFirst":true,"earlyPicker":false,"episodeCard":false,"moreStars":false,"mirrorBadge":false,"sideButton":false,"puzzleLead":false,"storybook":false});window.isleAccount={"account":"","legacy":false}</script>
+<script>
+window.setTimeout(function(){
+ var el=document.getElementById('firstLight')
+ if(!el)return
+ el.querySelector('span').textContent='加载有点慢，试试换个网络'
+ var retry=document.createElement('a')
+ retry.href=location.href
+ retry.textContent='重新加载'
+ el.appendChild(retry)
+},15000)
+</script>
+<script defer src="isle.js?v=72aa0ff39191"></script>
+</body>
+</html>
