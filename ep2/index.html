@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小舞灵·星愿岛大冒险 · 小脚丫的月亮和星星</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <!-- 背景层：首页封面（同步加载，不做占位预载替换） -->
+  <img id="cover-bg" data-asset="cover.jpg" alt="云朵花园">
+  <video id="story-video" data-asset="story.mp4" preload="none" playsinline webkit-playsinline></video>
+  <div id="bg-veil"></div>
+
+  <!-- 右上角徽章：3 碎片 + 1 大星 -->
+  <div id="badge" aria-label="碎片徽章">
+    <img class="badge-crystal" data-i="0" data-asset="crystal-unlit.png" alt="碎片一">
+    <img class="badge-crystal" data-i="1" data-asset="crystal-unlit.png" alt="碎片二">
+    <img class="badge-crystal" data-i="2" data-asset="crystal-unlit.png" alt="碎片三">
+    <img id="badge-bigstar" data-asset="bigstar.png" alt="大星石">
+  </div>
+
+  <!-- BGM 同键开关（无文字提示） -->
+  <button id="music-btn" class="off" aria-label="音乐开关">♪</button>
+  <div id="version">v1</div>
+
+  <!-- 首页 -->
+  <section id="home" class="screen">
+    <h1 class="art-title">小舞灵·星愿岛大冒险</h1>
+    <h2 class="art-subtitle">小脚丫的月亮和星星</h2>
+    <button id="start-btn" class="big-btn">开始冒险</button>
+    <p class="home-note">4–6 岁中国舞启蒙 · 勾勾脚、绷绷脚，唤醒月亮花和星星花</p>
+  </section>
+
+  <!-- 剧情层提示 / 视频缺失兜底 -->
+  <section id="story-ui" class="screen hidden">
+    <div id="subtitle"></div>
+    <div id="story-panel" class="hidden">
+      <img data-asset="xingbao.png" alt="星宝">
+      <p id="story-panel-text">剧情小电影还在路上，我们先直接闯关吧！</p>
+      <button id="direct-btn" class="big-btn">直接闯关</button>
+      <button id="retry-video-btn" class="ghost-btn hidden">再试一次播放</button>
+    </div>
+    <button id="resume-level-btn" class="big-btn hidden">继续闯关</button>
+  </section>
+
+  <!-- 星宝右下角跳出 -->
+  <div id="xingbao-pop" class="hidden">
+    <div id="xingbao-bubble"></div>
+    <img data-asset="xingbao.png" alt="星宝">
+  </div>
+
+  <!-- 关卡卡（推入推出、近全屏） -->
+  <div id="level-wrap" class="hidden">
+    <div id="level-card"></div>
+  </div>
+
+  <!-- 碎片领取 -->
+  <section id="claim" class="screen hidden">
+    <div class="meteor-field" aria-hidden="true"></div>
+    <img id="claim-crystal" data-asset="crystal-lit.png" alt="发光碎片">
+    <p id="claim-text"></p>
+    <button id="claim-btn" class="big-btn">领取碎片</button>
+  </section>
+
+  <!-- 终幕：三碎片汇入大星石 -->
+  <section id="finale" class="screen hidden">
+    <div class="meteor-field" aria-hidden="true"></div>
+    <img class="finale-crystal fc-left" data-asset="crystal-lit.png" alt="">
+    <img class="finale-crystal fc-right" data-asset="crystal-lit.png" alt="">
+    <img class="finale-crystal fc-top" data-asset="crystal-lit.png" alt="">
+    <img id="finale-bigstar" data-asset="bigstar.png" alt="大星石">
+    <p id="finale-text">三枚碎片集齐啦！</p>
+  </section>
+
+  <!-- 祝贺 -->
+  <section id="congrats" class="screen hidden">
+    <img class="congrats-star" data-asset="bigstar.png" alt="大星石">
+    <h2 class="art-title congrats-title">祝贺小朋友闯关成功</h2>
+    <p class="congrats-sub">月亮花和星星花都醒啦，星愿岛又亮起来啦！</p>
+    <button id="to-settle-btn" class="big-btn">看看我的大星石</button>
+  </section>
+
+  <!-- 结算 -->
+  <section id="settle" class="screen hidden">
+    <div class="settle-card">
+      <img class="settle-bigstar" data-asset="bigstar.png" alt="大星石">
+      <h2 class="art-subtitle">大星石发放啦</h2>
+      <div class="settle-crystals">
+        <img data-asset="crystal-lit.png" alt="碎片一">
+        <img data-asset="crystal-lit.png" alt="碎片二">
+        <img data-asset="crystal-lit.png" alt="碎片三">
+      </div>
+      <p>你学会了勾脚小月亮和绷脚小星星，真棒！</p>
+      <button id="replay-btn" class="big-btn">再玩一次</button>
+      <p class="mock-note">小字说明：过关判定为坚持时长，姿态判定为演示（mock），不是真实姿态识别；录制的视频只保存在本机预览，不上传。</p>
+    </div>
+  </section>
+
+  <!-- 云雾拨开过渡 -->
+  <div id="clouds" class="hidden" aria-hidden="true">
+    <div class="cloud cloud-left"></div>
+    <div class="cloud cloud-right"></div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <!-- 标注模式（&mark=1） -->
+  <div id="mark-bar" class="hidden">
+    <span id="mark-count">标注 0 处</span>
+    <button id="mark-toggle">暂停标注</button>
+    <button id="mark-copy">复制全部反馈</button>
+    <button id="mark-clear">清除</button>
+  </div>
+  <div id="mark-pins"></div>
+</div>
+<script src="assets-img.js"></script>
+<script src="assets-video-1.js"></script>
+<script src="assets-video-2.js"></script>
+<script src="assets-video-3.js"></script>
+<script src="assets-video-4.js"></script>
+<script src="assets-loader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
