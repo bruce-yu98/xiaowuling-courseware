@@ -1,58 +1,56 @@
-const course={"version":"4734f7ca19690c08","files":["./","media/tall0-669aed46cd.webp","media/SkyGarden-3e955ddfe6.webp","media/title-9e40405548.webp","media/Matinee-6f313f6c73.webp","media/tall1-af8b88935e.webp","media/Soiree-9101033788.webp","media/tall2-a442feedea.webp","media/floor-ccd089da1c.webp","media/rock-7f14611f59.webp","media/bloomSky-6065ba0aec.webp","media/bush-aba6e46a1b.webp","media/clouds-3b6af530a2.webp","media/gate-ab61f95380.webp","media/sakura-c79e9659f1.webp","media/award-be242b9cfd.webp","media/melody-878ff54cf9.webp","media/crescent-e80a258131.webp","media/stop0-61518a19a1.webp","media/dais-eb1a152261.webp","media/twig-ade1b8f44e.webp","media/stop1-dcd760081b.webp","media/stop2-aa0efa4074.webp","media/stop4-d3a540c402.webp","media/stop5-c4ea4251d1.webp","media/stop3-759d34cd06.webp","media/stop6-460bfe7386.webp","media/stop7-8cc70939e3.webp","media/land0-f392586e27.webp","media/land3-df80b5b156.webp","media/land4-c99ab99621.webp","media/land8-f00af59f51.webp","media/butterfly-6b3b917a1e.webp","media/frog-4e3f9ca4d9.webp","media/basket-c2cbf63f34.webp","media/diary-cb44b996a1.webp","media/pose0-8352823bad.webp","media/mail-f483a72169.webp","media/trophy-f31cac9d2b.webp","media/pose2-9ff904c380.webp","media/pose3-0b809810d7.webp","media/animal-rabbit-3407ac329d.webp","media/pose1-35e92757fb.webp","media/animal-swan-f57e49581c.webp","media/animal-butterfly-be80d9d662.webp","media/animal-bear-b1132f4ed5.webp","media/basic-sit-e3d2db91b5.webp","media/basic-frog-6d92b17ccf.webp","media/basic-ankle-04f595be39.webp","media/basic-leg-bceff5c952.webp","media/basic-foot-983840ec59.webp"]};
-// Keep the class available on a repeat visit, including when classroom Wi-Fi drops.
-const root = self.registration.scope
-const prefix = 'astravow:course:' + root + ':'
-const current = prefix + course.version
-const resources = new Set(course.files.map(file => new URL(file, root).href))
+const course={"version":"6deb546d3919","files":["./","media/tall0-839cd8a96260.webp","media/SkyGarden-ca5a36d258b5.webp","media/classroom-85bf2a4892ff.webp","media/bloomSky-23975c59c775.webp","media/Matinee-a7d57cd3395f.webp","media/tall1-ec5f9c3eeeac.webp","media/title-dc47c5f67b23.webp","media/clouds-b6fc582e28ec.webp","media/Soiree-7cdeae1a8580.webp","media/tall2-bf865eb43014.webp","media/floor-991882fb6e94.webp","media/crescent-b26bd6d7f338.webp","media/rock-8f40707e32a5.webp","media/bush-624776280f2a.webp","media/gate-cf0d694bf458.webp","media/sakura-819f08e925c7.webp","media/melody-76547a65df54.webp","media/twig-f0cb0a6ff0ac.webp","media/book-808cf6c931c7.webp","media/award-590847a8e0fe.webp","media/silk-01b802334116.webp","media/land0-9ab841bdeb2c.webp","media/frog-6a849934a3e0.webp","media/butterfly-2f8729c850f8.webp","media/basket-05e6040a48c1.webp","media/land4-2c39b9678b05.webp","media/dais-87dd08c39455.webp","media/diary-de25b7954d86.webp","media/trophy-cca0cbe1ff80.webp","media/mail-125c083f89c3.webp","media/land8-e0273483ced8.webp","media/stop0-48d45ecdace2.webp","media/stop1-83c24c03d3b6.webp","media/stop2-2d9370c0444c.webp","media/stop3-a63bc098cdaa.webp","media/animal-rabbit-f80f6bcd754a.webp","media/stop4-fe8a803c4e8d.webp","media/stop5-2b15e0be2295.webp","media/animal-swan-12308bc30d6f.webp","media/animal-bear-72389ee86953.webp","media/stop6-22cd6b1b6608.webp","media/animal-butterfly-e8534db4e3d9.webp","media/pose0-1c34ba7a8d64.webp","media/pose2-d60d3b77e408.webp","media/pose3-481bcec97aa7.webp","media/pose1-49a68bfce3b4.webp","media/basic-sit-dea1ceb11522.webp","media/basic-frog-4c461b106316.webp","media/basic-ankle-ab325b3c8a7a.webp","media/basic-leg-a450470eb0a7.webp","media/basic-foot-a55e29e4847a.webp","island-f0a423a38f40.js"]};
+// Only cache the public files of this course. The cache never sees selected local media.
+const root=self.registration.scope
+const prefix='astravow:course:'+root+':'
+const name=prefix+course.version
+const files=course.files.map(f=>new URL(f,root).href)
+const allowed=new Set(files)
+const valid=(url,r)=>r.ok&&!r.redirected&&
+  (url===root?(r.headers.get('Content-Type')||'').includes('text/html'):true)
 
-async function cacheCourse() {
-  const store = await caches.open(current)
-  const pending = [...resources]
-  async function download() {
-    while (pending.length) {
-      const address = pending.shift()
-      for (let attempt=0; attempt<2; ++attempt) {
-        try {
-          if (await store.match(address)) break
-          const response=await fetch(address, {
-            cache: address===root?'no-cache':'force-cache',
-            credentials:'omit',priority:'low',signal:typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(25000) : undefined
-          })
-          if (response.ok && !response.redirected) {
-            await store.put(address,response)
-            break
-          }
-        } catch {}
-      }
-    }
-  }
-  await Promise.all([download(),download(),download()])
-  // Keep the previous worker alive when the connection dropped during an update.
-  if (!(await store.match(root)) || (self.registration.active && (await store.keys()).length < resources.size))
-    throw Error('Download incomplete')
+async function cacheLater(){
+ const cache=await caches.open(name)
+ for(const url of files){
+   if(await cache.match(url))continue
+   try{
+     const r=await fetch(url,{cache:'force-cache',credentials:'omit',priority:'low'})
+     if(valid(url,r))await cache.put(url,r)
+   }catch{}
+ }
 }
-self.addEventListener('install', e => e.waitUntil(cacheCourse()))
-self.addEventListener('activate', e => e.waitUntil((async () => {
-  for(const key of await caches.keys()){
-    if (key.startsWith(prefix) && key !== current) await caches.delete(key)
-  }
-  await self.clients.claim()
+self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ await self.clients.claim()
+ try{
+   const cache=await caches.open(name)
+   const page=await fetch(root,{cache:'no-cache',credentials:'omit',priority:'low'})
+   if(!valid(root,page))return
+   await cache.put(root,page)
+   for(const key of await caches.keys())if(key!==name&&key.startsWith(prefix))await caches.delete(key)
+ }catch{}
 })()))
-self.addEventListener('fetch', event => {
-  const request = event.request
-  if (request.method !== 'GET' || request.headers.has('range')) return
-  const target = new URL(request.url)
-  if (request.mode === 'navigate') target.search = ''
-  const address = target.href === root+'index.html' ? root : target.href
-  if (!resources.has(address)) return
-  event.respondWith((async () => {
-    const store = await caches.open(current)
-    const existing = await store.match(address)
-    if (existing) return existing
-    const response = await fetch(request)
-    if (response.ok && !response.redirected) {
-      try { await store.put(address,response.clone()) } catch {}
-    }
-    return response
-  })())
+let saving=null
+self.addEventListener('message',e=>{
+ if(e.data!=='save-course')return
+ if(!saving)saving=cacheLater().catch(()=>{}).finally(()=>saving=null)
+ e.waitUntil(saving)
+})
+self.addEventListener('fetch',event=>{
+ const request=event.request
+ if(request.method!=='GET'||request.headers.has('range'))return
+ const dest=new URL(request.url)
+ if(request.mode==='navigate')dest.search=''
+ const url=dest.href===root+'index.html'?root:dest.href
+ if(!allowed.has(url))return
+ event.respondWith((async()=>{
+   let cache,hit
+   try{cache=await caches.open(name);hit=await cache.match(url)}catch{}
+   if(hit)return hit
+   const response=await fetch(request)
+   if(cache&&valid(url,response)){
+     const copy=response.clone()
+     try{event.waitUntil(cache.put(url,copy).catch(()=>{}))}catch{}
+   }
+   return response
+ })())
 })
